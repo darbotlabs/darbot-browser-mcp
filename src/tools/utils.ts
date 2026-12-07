@@ -14,12 +14,13 @@
  * limitations under the License.
  */
 
-// @ts-ignore
-import { asLocator } from 'playwright-core/lib/utils';
+import { iso } from 'playwright-core/lib/coreBundle';
 
 import type * as playwright from 'playwright';
 import type { Context } from '../context.js';
 import type { Tab } from '../tab.js';
+
+const { asLocator } = iso;
 
 export async function waitForCompletion<R>(context: Context, tab: Tab, callback: () => Promise<R>): Promise<R> {
   const requests = new Set<playwright.Request>();
@@ -73,6 +74,7 @@ export async function waitForCompletion<R>(context: Context, tab: Tab, callback:
 }
 
 export function sanitizeForFilePath(s: string) {
+  // eslint-disable-next-line no-control-regex -- intentionally strips C0 control characters and other unsafe ASCII from file names
   const sanitize = (s: string) => s.replace(/[\x00-\x2C\x2E-\x2F\x3A-\x40\x5B-\x60\x7B-\x7F]+/g, '-');
   const separator = s.lastIndexOf('.');
   if (separator === -1)
@@ -82,7 +84,13 @@ export function sanitizeForFilePath(s: string) {
 
 export async function generateLocator(locator: playwright.Locator): Promise<string> {
   try {
-    const { resolvedSelector } = await (locator as any)._resolveSelector();
+    // playwright-core 1.60 removed the internal `_resolveSelector` helper in
+    // favour of the public `Locator.normalize()`, which performs the same
+    // server-side selector resolution and returns a new Locator. The resolved
+    // selector string still lives on the Locator's `_selector` field, which
+    // is the public-but-unexported wire format we need to feed asLocator().
+    const normalized = await locator.normalize();
+    const resolvedSelector = (normalized as unknown as { _selector: string })._selector;
     return asLocator('javascript', resolvedSelector);
   } catch (e) {
     throw new Error('Ref not found, likely because element was removed. Use browser_snapshot to see what elements are currently on the page.');

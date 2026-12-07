@@ -22,7 +22,7 @@
  * - Entra ID RBAC (role-based access control)
  * - VS Code Dev Tunnel (GitHub-based auth)
  * - OAuth 2.0 (for MCP clients like VS Code)
- * - API Key (legacy support)
+ * - API Key (backwards-compatible lower-priority credential)
  *
  * Priority order (first successful auth wins):
  * 1. Dev Tunnel (if request comes through tunnel)
@@ -83,6 +83,7 @@ export class UnifiedAuthenticator {
 
   constructor(config?: Partial<UnifiedAuthConfig>) {
     // Build configuration from environment and overrides
+    const requiredRoles = process.env.REQUIRED_ROLES?.split(',').map(r => r.trim());
     this.config = {
       allowAnonymous: process.env.ALLOW_ANONYMOUS_ACCESS === 'true',
       enableApiKey: process.env.API_KEY_AUTH_ENABLED === 'true',
@@ -93,7 +94,7 @@ export class UnifiedAuthenticator {
       enableManagedIdentity: process.env.MANAGED_IDENTITY_ENABLED === 'true' ||
                             process.env.AZURE_USE_MANAGED_IDENTITY === 'true' ||
                             !!process.env.IDENTITY_ENDPOINT,
-      requiredRoles: process.env.REQUIRED_ROLES?.split(',').map(r => r.trim()),
+      ...(requiredRoles !== undefined && { requiredRoles }),
       ...config,
     };
 
@@ -187,7 +188,7 @@ export class UnifiedAuthenticator {
       }
     }
 
-    // 3. Check API Key (legacy)
+    // 3. Check API Key (backwards-compatible static credential)
     if (this.config.enableApiKey && this.apiKeyAuth.authenticate(req)) {
       return {
         authenticated: true,

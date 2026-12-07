@@ -23,7 +23,7 @@ import { fork } from 'child_process';
 
 import { test as baseTest, expect as baseExpect } from '@playwright/test';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { SSEClientTransport } from '@modelcontextprotocol/sdk/client/sse.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { TestServer } from './testserver/index.ts';
 import { ManualPromise } from '../src/manualPromise.js';
@@ -67,7 +67,7 @@ export const test = baseTest.extend<TestFixtures & TestOptions, WorkerFixtures>(
   },
 
   visionClient: async ({ startClient }, use) => {
-    const { client } = await startClient({ args: ['--vision'] });
+    const { client } = await startClient();
     await use(client);
   },
 
@@ -112,7 +112,7 @@ export const test = baseTest.extend<TestFixtures & TestOptions, WorkerFixtures>(
     await client?.close();
   },
 
-  wsEndpoint: async ({ }, use) => {
+  wsEndpoint: async ({}, use) => {
     const browserServer = await chromium.launchServer();
     await use(browserServer.wsEndpoint());
     await browserServer.close();
@@ -179,7 +179,7 @@ export const test = baseTest.extend<TestFixtures & TestOptions, WorkerFixtures>(
     await context?.close();
   },
 
-  _workerServers: [async ({ }, use, workerInfo) => {
+  _workerServers: [async ({}, use, workerInfo) => {
     const port = 8907 + workerInfo.workerIndex * 4;
     const server = await TestServer.create(port);
 
@@ -228,26 +228,26 @@ async function createTransport(args: string[], mcpMode: TestOptions['mcpMode']):
       stdio: 'pipe'
     });
     const cdpRelayServerReady = new ManualPromise<string>();
-    const sseEndpointPromise = new ManualPromise<string>();
+    const mcpEndpointPromise = new ManualPromise<string>();
     let stderrBuffer = '';
     relay.stderr!.on('data', data => {
       stderrBuffer += data.toString();
       // Match "listening on http://..." (case insensitive)
       const match = stderrBuffer.match(/listening on (http:\/\/[^\s]+)/i);
       if (match)
-        sseEndpointPromise.resolve(match[1].toString());
+        mcpEndpointPromise.resolve(match[1].toString());
       const extensionMatch = stderrBuffer.match(/CDP relay server started on (ws:\/\/.*\/extension)/);
       if (extensionMatch)
         cdpRelayServerReady.resolve(extensionMatch[1].toString());
     });
     relay.on('exit', () => {
-      sseEndpointPromise.reject(new Error(`Process exited`));
+      mcpEndpointPromise.reject(new Error(`Process exited`));
       cdpRelayServerReady.reject(new Error(`Process exited`));
     });
     const relayServerURL = await cdpRelayServerReady;
-    const sseEndpoint = await sseEndpointPromise;
+    const mcpEndpoint = await mcpEndpointPromise;
 
-    const transport = new SSEClientTransport(new URL(sseEndpoint));
+    const transport = new StreamableHTTPClientTransport(new URL(`${mcpEndpoint}/mcp`));
     // We cannot just add  transport.onclose here as Client.connect() overrides it.
     const origClose = transport.close;
     transport.close = async () => {
@@ -312,18 +312,27 @@ export const expect = baseExpect.extend({
   toContainTextContent(response: Response, content: string | string[]) {
     const isNot = this.isNot;
     try {
-      content = Array.isArray(content) ? content : [content];
-      const texts = (response.content as any).map(c => c.text);
-      for (let i = 0; i < texts.length; i++) {
+      const expectations = Array.isArray(content) ? content : [content];
+      // Tools that return their own `content` array (e.g. browser_evaluate)
+      // produce multi-block responses: action output PLUS the orchestrator's
+      // playwright-code-and-snapshot summary. The previous index-aligned
+      // matcher only checked `texts[i]` against `expectations[i]`, which is
+      // both fragile and yielded `toContain(undefined)` whenever the response
+      // had more blocks than expectations. Match against the concatenated
+      // payload so every expectation must appear somewhere in the response.
+      const haystack = (response.content as Array<{ text?: string }>)
+          .map(c => c.text ?? '')
+          .join('\n');
+      for (const needle of expectations) {
         if (isNot)
-          expect(texts[i]).not.toContain(content[i]);
+          baseExpect(haystack).not.toContain(needle);
         else
-          expect(texts[i]).toContain(content[i]);
+          baseExpect(haystack).toContain(needle);
       }
     } catch (e) {
       return {
         pass: isNot,
-        message: () => e.message,
+        message: () => (e as Error).message,
       };
     }
     return {

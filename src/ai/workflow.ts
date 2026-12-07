@@ -15,17 +15,38 @@
  */
 
 /**
- * AI-native workflow execution engine for common automation patterns
+ * AI-native workflow execution engine for common automation patterns.
+ *
+ * A workflow is an ordered list of declarative steps that map onto browser
+ * MCP tools (`browser_navigate`, `browser_click`, ...). The engine wraps
+ * step execution with parameter interpolation, conditional execution, retry
+ * and error policies, and surfaces the structured results back to callers.
  */
 
 import type { Context } from '../context.js';
 
+/** A value that can appear in workflow step parameters. */
+export type WorkflowParamValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | WorkflowParamValue[]
+  | { [key: string]: WorkflowParamValue }
+  | ((params: WorkflowParameters) => boolean);
+
+export type WorkflowParameters = Record<string, WorkflowParamValue>;
+
+/** Validation callback applied to a step's structured result. */
+export type StepValidator = (result: WorkflowStepResult) => boolean;
+
 export interface WorkflowStep {
   action: string;
-  parameters: Record<string, any>;
+  parameters: WorkflowParameters;
   retryCount?: number;
   timeout?: number;
-  validation?: (result: any) => boolean;
+  validation?: StepValidator;
   onError?: 'continue' | 'retry' | 'abort';
 }
 
@@ -34,35 +55,71 @@ export interface WorkflowTemplate {
   description: string;
   steps: WorkflowStep[];
   requiredParameters: string[];
-  expectedDuration: number; // in seconds
+  /** Expected wall-clock duration in seconds — informational only. */
+  expectedDuration: number;
   successCriteria: string[];
 }
 
+export interface WorkflowStepResult {
+  action: string;
+  toolName: string;
+  parameters?: Record<string, unknown>;
+  success: boolean;
+  skipped?: boolean;
+  reason?: string;
+  error?: string;
+  result?: unknown;
+  timestamp: number;
+  duration: number;
+}
+
 export interface WorkflowExecution {
+  id?: string;
   templateName: string;
-  status: 'running' | 'completed' | 'failed' | 'paused';
+  status: 'running' | 'completed' | 'failed' | 'paused' | 'cancelled';
   currentStep: number;
   startTime: number;
-  parameters: Record<string, any>;
-  results: any[];
+  parameters: WorkflowParameters;
+  results: WorkflowStepResult[];
   errors: string[];
 }
 
 /**
- * Workflow execution engine for automated task sequences
+ * Workflow execution engine for automated task sequences.
  */
 export class WorkflowEngine {
-  private templates = new Map<string, WorkflowTemplate>();
-  private executions = new Map<string, WorkflowExecution>();
+  private readonly _templates = new Map<string, WorkflowTemplate>();
+  private readonly _executions = new Map<string, WorkflowExecution>();
+  private readonly _cancelledExecutionIds = new Set<string>();
 
   constructor() {
-    this.registerDefaultTemplates();
+    this._registerDefaultTemplates();
   }
 
   /**
-   * Register default workflow templates
+   * Map declarative workflow action names onto the concrete MCP tools.
+   * Actions not in the map fall back to `browser_<action>`.
    */
-  private registerDefaultTemplates(): void {
+  private readonly _actionToToolMap: Record<string, string> = {
+    'navigate': 'browser_navigate',
+    'click': 'browser_click',
+    'conditional_click': 'browser_click',
+    'type': 'browser_type',
+    'wait_for': 'browser_wait_for',
+    'screenshot': 'browser_take_screenshot',
+    'take_screenshot': 'browser_take_screenshot',
+    'snapshot': 'browser_snapshot',
+    'evaluate': 'browser_evaluate',
+    'press_key': 'browser_press_key',
+    'detect_login_form': 'browser_snapshot',
+    'analyze_readme': 'browser_snapshot',
+    'analyze_issues': 'browser_snapshot',
+    'analyze_pull_requests': 'browser_snapshot',
+    'analyze_changes': 'browser_snapshot',
+    'generate_report': 'browser_snapshot',
+  };
+
+  private _registerDefaultTemplates(): void {
     // GitHub Issue Management
     this.registerTemplate({
       name: 'github_issue_management',
@@ -81,23 +138,11 @@ export class WorkflowEngine {
           action: 'conditional_click',
           parameters: {
             element: 'New issue button',
-            condition: (params: any) => params.action === 'create',
+            condition: (params: WorkflowParameters) => params.action === 'create',
           },
         },
-        {
-          action: 'type',
-          parameters: {
-            element: 'issue title input',
-            text: '{title}',
-          },
-        },
-        {
-          action: 'type',
-          parameters: {
-            element: 'issue description textarea',
-            text: '{description}',
-          },
-        },
+        { action: 'type', parameters: { element: 'issue title input', text: '{title}' } },
+        { action: 'type', parameters: { element: 'issue description textarea', text: '{description}' } },
         {
           action: 'click',
           parameters: { element: 'Submit new issue' },
@@ -114,26 +159,11 @@ export class WorkflowEngine {
       expectedDuration: 120,
       successCriteria: ['PR reviewed and commented'],
       steps: [
-        {
-          action: 'navigate',
-          parameters: { url: 'https://github.com/{repository}/pulls' },
-        },
-        {
-          action: 'click',
-          parameters: { element: 'first pull request in list' },
-        },
-        {
-          action: 'wait_for',
-          parameters: { target: 'Files changed tab' },
-        },
-        {
-          action: 'click',
-          parameters: { element: 'Files changed tab' },
-        },
-        {
-          action: 'analyze_changes',
-          parameters: { focus: 'security and performance' },
-        },
+        { action: 'navigate', parameters: { url: 'https://github.com/{repository}/pulls' } },
+        { action: 'click', parameters: { element: 'first pull request in list' } },
+        { action: 'wait_for', parameters: { target: 'Files changed tab' } },
+        { action: 'click', parameters: { element: 'Files changed tab' } },
+        { action: 'analyze_changes', parameters: { focus: 'security and performance' } },
       ],
     });
 
@@ -145,33 +175,11 @@ export class WorkflowEngine {
       expectedDuration: 30,
       successCriteria: ['Successfully logged in'],
       steps: [
-        {
-          action: 'detect_login_form',
-          parameters: {},
-        },
-        {
-          action: 'type',
-          parameters: {
-            element: 'username input',
-            text: '{username}',
-          },
-        },
-        {
-          action: 'type',
-          parameters: {
-            element: 'password input',
-            text: '{password}',
-          },
-        },
-        {
-          action: 'click',
-          parameters: { element: 'login button' },
-        },
-        {
-          action: 'wait_for',
-          parameters: { target: 'dashboard or home page' },
-          timeout: 15000,
-        },
+        { action: 'detect_login_form', parameters: {} },
+        { action: 'type', parameters: { element: 'username input', text: '{username}' } },
+        { action: 'type', parameters: { element: 'password input', text: '{password}' } },
+        { action: 'click', parameters: { element: 'login button' } },
+        { action: 'wait_for', parameters: { target: 'dashboard or home page' }, timeout: 15000 },
       ],
     });
 
@@ -183,74 +191,48 @@ export class WorkflowEngine {
       expectedDuration: 90,
       successCriteria: ['Analysis report generated'],
       steps: [
-        {
-          action: 'navigate',
-          parameters: { url: 'https://github.com/{repository}' },
-        },
-        {
-          action: 'analyze_readme',
-          parameters: {},
-        },
-        {
-          action: 'click',
-          parameters: { element: 'Issues tab' },
-        },
-        {
-          action: 'analyze_issues',
-          parameters: {},
-        },
-        {
-          action: 'click',
-          parameters: { element: 'Pull requests tab' },
-        },
-        {
-          action: 'analyze_pull_requests',
-          parameters: {},
-        },
-        {
-          action: 'generate_report',
-          parameters: { format: 'summary' },
-        },
+        { action: 'navigate', parameters: { url: 'https://github.com/{repository}' } },
+        { action: 'analyze_readme', parameters: {} },
+        { action: 'click', parameters: { element: 'Issues tab' } },
+        { action: 'analyze_issues', parameters: {} },
+        { action: 'click', parameters: { element: 'Pull requests tab' } },
+        { action: 'analyze_pull_requests', parameters: {} },
+        { action: 'generate_report', parameters: { format: 'summary' } },
       ],
     });
   }
 
-  /**
-   * Register a new workflow template
-   */
+  /** Register a new workflow template, replacing one with the same name. */
   registerTemplate(template: WorkflowTemplate): void {
-    this.templates.set(template.name, template);
+    this._templates.set(template.name, template);
   }
 
-  /**
-   * Get available workflow templates
-   */
+  /** All registered workflow templates. */
   getTemplates(): WorkflowTemplate[] {
-    return Array.from(this.templates.values());
+    return Array.from(this._templates.values());
   }
 
   /**
-   * Execute a workflow by name
+   * Execute a workflow by name. Required parameters are validated up-front
+   * and missing values throw before any tool is invoked.
    */
   async executeWorkflow(
     context: Context,
     templateName: string,
-    parameters: Record<string, any>
+    parameters: WorkflowParameters,
   ): Promise<WorkflowExecution> {
-    const template = this.templates.get(templateName);
+    const template = this._templates.get(templateName);
     if (!template)
       throw new Error(`Workflow template '${templateName}' not found`);
 
-
-    // Validate required parameters
     for (const required of template.requiredParameters) {
       if (!(required in parameters))
         throw new Error(`Missing required parameter: ${required}`);
-
     }
 
     const executionId = `${templateName}_${Date.now()}`;
     const execution: WorkflowExecution = {
+      id: executionId,
       templateName,
       status: 'running',
       currentStep: 0,
@@ -259,141 +241,109 @@ export class WorkflowEngine {
       results: [],
       errors: [],
     };
-
-    this.executions.set(executionId, execution);
+    this._executions.set(executionId, execution);
 
     try {
       for (let i = 0; i < template.steps.length; i++) {
+        if (this._isCancelled(execution))
+          return execution;
+
         execution.currentStep = i;
         const step = template.steps[i];
-
-        // Replace parameter placeholders
-        const resolvedStep = this.resolveStepParameters(step, parameters);
+        if (!step)
+          continue;
+        const resolvedStep = this._resolveStepParameters(step, parameters);
 
         try {
-          const result = await this.executeStep(context, resolvedStep);
+          const result = await this._executeStep(context, resolvedStep, parameters);
           execution.results.push(result);
+          if (this._isCancelled(execution))
+            return execution;
 
-          // Validate step result if validation function provided
           if (step.validation && !step.validation(result))
             throw new Error(`Step validation failed for step ${i}`);
-
         } catch (error) {
+          if (this._isCancelled(execution))
+            return execution;
+
           const errorMessage = error instanceof Error ? error.message : 'Unknown error';
           execution.errors.push(`Step ${i}: ${errorMessage}`);
 
-          // Handle error based on step configuration
-          const onError = step.onError || 'abort';
+          const onError = step.onError ?? 'abort';
           if (onError === 'abort') {
             execution.status = 'failed';
             return execution;
-          } else if (onError === 'retry' && (step.retryCount || 0) > 0) {
-            // Implement retry logic
-            for (let retry = 0; retry < (step.retryCount || 0); retry++) {
+          }
+          if (onError === 'retry' && (step.retryCount ?? 0) > 0) {
+            const retries = step.retryCount ?? 0;
+            for (let retry = 0; retry < retries; retry++) {
+              if (this._isCancelled(execution))
+                return execution;
+
               try {
-                const retryResult = await this.executeStep(context, resolvedStep);
-                execution.results.push(retryResult);
+                execution.results.push(await this._executeStep(context, resolvedStep, parameters));
+                if (this._isCancelled(execution))
+                  return execution;
                 break;
               } catch (retryError) {
-                if (retry === (step.retryCount || 0) - 1)
+                if (retry === retries - 1)
                   throw retryError;
-
               }
             }
           }
-          // Continue to next step if onError is 'continue'
+          // 'continue' falls through to the next step
         }
       }
-
-      execution.status = 'completed';
+      if (!this._isCancelled(execution))
+        execution.status = 'completed';
     } catch (error) {
-      execution.status = 'failed';
-      execution.errors.push(error instanceof Error ? error.message : 'Unknown error');
+      if (!this._isCancelled(execution)) {
+        execution.status = 'failed';
+        execution.errors.push(error instanceof Error ? error.message : 'Unknown error');
+      }
+    } finally {
+      this._cancelledExecutionIds.delete(executionId);
     }
 
     return execution;
   }
 
   /**
-   * Resolve parameter placeholders in step
+   * Interpolate `{name}` placeholders in string parameters against the
+   * supplied parameter map. Non-string values pass through unchanged.
    */
-  private resolveStepParameters(step: WorkflowStep, parameters: Record<string, any>): WorkflowStep {
-    const resolved = { ...step };
-    resolved.parameters = { ...step.parameters };
-
-    // Replace {parameter} placeholders
+  private _resolveStepParameters(step: WorkflowStep, parameters: WorkflowParameters): WorkflowStep {
+    const resolved: WorkflowStep = { ...step, parameters: { ...step.parameters } };
     for (const [key, value] of Object.entries(resolved.parameters)) {
       if (typeof value === 'string') {
-        resolved.parameters[key] = value.replace(/\{(\w+)\}/g, (match, paramName) => {
-          return parameters[paramName] || match;
+        resolved.parameters[key] = value.replace(/\{(\w+)\}/g, (match, paramName: string) => {
+          const replacement = parameters[paramName];
+          return typeof replacement === 'string' || typeof replacement === 'number' || typeof replacement === 'boolean'
+            ? String(replacement)
+            : match;
         });
       }
     }
-
     return resolved;
   }
 
   /**
-   * Map workflow action names to browser tool names
+   * Translate a single workflow step into a tool invocation.
+   *
+   * Returns a structured `WorkflowStepResult` for both success and failure
+   * paths; callers should branch on `success`.
    */
-  private readonly actionToToolMap: Record<string, string> = {
-    'navigate': 'browser_navigate',
-    'click': 'browser_click',
-    'conditional_click': 'browser_click',
-    'type': 'browser_type',
-    'wait_for': 'browser_wait_for',
-    'screenshot': 'browser_screenshot',
-    'snapshot': 'browser_snapshot',
-    'detect_login_form': 'browser_snapshot',
-    'analyze_readme': 'browser_snapshot',
-    'analyze_issues': 'browser_snapshot',
-    'analyze_pull_requests': 'browser_snapshot',
-    'analyze_changes': 'browser_snapshot',
-    'generate_report': 'browser_snapshot',
-  };
-
-  /**
-   * Execute a single workflow step using the browser tool system
-   */
-  private async executeStep(context: Context, step: WorkflowStep): Promise<any> {
+  private async _executeStep(
+    context: Context,
+    step: WorkflowStep,
+    workflowParameters: WorkflowParameters,
+  ): Promise<WorkflowStepResult> {
     const startTime = Date.now();
+    const toolName = this._actionToToolMap[step.action] ?? `browser_${step.action}`;
 
-    // Map action to tool name
-    const toolName = this.actionToToolMap[step.action] || `browser_${step.action}`;
-
-    // Find the tool in context
-    const tool = context.tools.find(t => t.schema.name === toolName);
-    if (!tool) {
-      return {
-        action: step.action,
-        toolName,
-        success: false,
-        error: `Tool '${toolName}' not found for action '${step.action}'`,
-        timestamp: startTime,
-        duration: Date.now() - startTime,
-      };
-    }
-
-    // Build tool parameters from step parameters
-    const toolParams: Record<string, unknown> = {};
-
-    // Map common workflow parameters to tool parameters
-    if (step.parameters.url)
-      toolParams.url = step.parameters.url;
-
-    if (step.parameters.element)
-      toolParams.element = step.parameters.element;
-
-    if (step.parameters.text)
-      toolParams.text = step.parameters.text;
-
-    if (step.parameters.target)
-      toolParams.text = step.parameters.target; // wait_for uses 'text' param
-
-    // Handle conditional actions
-    if (step.action === 'conditional_click' && step.parameters.condition) {
+    if (step.action === 'conditional_click' && typeof step.parameters.condition === 'function') {
       const conditionFn = step.parameters.condition;
-      if (typeof conditionFn === 'function' && !conditionFn(step.parameters)) {
+      if (!conditionFn(workflowParameters)) {
         return {
           action: step.action,
           toolName,
@@ -406,10 +356,91 @@ export class WorkflowEngine {
       }
     }
 
+    // Element-description actions without aria-ref must use the locator helpers
+    // (browser_click/type require snapshot refs). Prefer shared AI actions.
     try {
-      // Execute the tool through context.run()
-      const result = await context.run(tool, toolParams);
+      const { executeClick, executeType, executeNavigate, executeWaitFor, runTool } = await import('./actions.js');
 
+      const finish = (action: string, success: boolean, detail?: string, error?: string): WorkflowStepResult => ({
+        action,
+        toolName,
+        success,
+        timestamp: startTime,
+        duration: Date.now() - startTime,
+        ...(detail !== undefined && { result: detail }),
+        ...(error !== undefined && { error }),
+      });
+
+      if (step.action === 'navigate' && typeof step.parameters.url === 'string') {
+        const nav = await executeNavigate(context, { url: step.parameters.url });
+        return finish(step.action, nav.success, nav.detail, nav.error);
+      }
+
+      if ((step.action === 'click' || step.action === 'conditional_click') && typeof step.parameters.element === 'string' && typeof step.parameters.ref !== 'string') {
+        const click = await executeClick(context, { element: step.parameters.element });
+        return finish(step.action, click.success, click.detail, click.error);
+      }
+
+      if (step.action === 'type' && typeof step.parameters.element === 'string' && typeof step.parameters.ref !== 'string') {
+        const typed = await executeType(context, {
+          element: step.parameters.element,
+          text: typeof step.parameters.text === 'string' ? step.parameters.text : '',
+        });
+        return finish(step.action, typed.success, typed.detail, typed.error);
+      }
+
+      if (step.action === 'wait_for') {
+        const waitParams: { target?: string; text?: string; time?: number } = {};
+        if (typeof step.parameters.target === 'string')
+          waitParams.target = step.parameters.target;
+        if (typeof step.parameters.text === 'string')
+          waitParams.text = step.parameters.text;
+        if (typeof step.parameters.time === 'number')
+          waitParams.time = step.parameters.time;
+        const waited = await executeWaitFor(context, waitParams);
+        return finish(step.action, waited.success, waited.detail, waited.error);
+      }
+
+      // Analysis / snapshot-style steps and any remaining mapped tools.
+      const toolParams: Record<string, unknown> = {};
+      if (typeof step.parameters.url === 'string')
+        toolParams.url = step.parameters.url;
+      if (typeof step.parameters.element === 'string')
+        toolParams.element = step.parameters.element;
+      if (typeof step.parameters.ref === 'string')
+        toolParams.ref = step.parameters.ref;
+      if (typeof step.parameters.text === 'string')
+        toolParams.text = step.parameters.text;
+      if (typeof step.parameters.target === 'string' && toolName === 'browser_wait_for')
+        toolParams.text = step.parameters.target;
+      if (typeof step.parameters.expression === 'string')
+        toolParams.expression = step.parameters.expression;
+
+      const tool = context.tools.find(t => t.schema.name === toolName);
+      if (!tool) {
+        // Snapshot fallback for analysis actions keeps workflows moving.
+        if (toolName === 'browser_snapshot' || step.action.startsWith('analyze') || step.action === 'generate_report' || step.action === 'detect_login_form') {
+          const result = await runTool(context, 'browser_snapshot', {});
+          return {
+            action: step.action,
+            toolName: 'browser_snapshot',
+            success: true,
+            result,
+            timestamp: startTime,
+            duration: Date.now() - startTime,
+          };
+        }
+        return {
+          action: step.action,
+          toolName,
+          success: false,
+          error: `Tool '${toolName}' not found for action '${step.action}'`,
+          timestamp: startTime,
+          duration: Date.now() - startTime,
+        };
+      }
+
+      const result = await context.run(tool, toolParams);
       return {
         action: step.action,
         toolName,
@@ -423,7 +454,6 @@ export class WorkflowEngine {
       return {
         action: step.action,
         toolName,
-        parameters: toolParams,
         success: false,
         error: error instanceof Error ? error.message : String(error),
         timestamp: startTime,
@@ -432,60 +462,59 @@ export class WorkflowEngine {
     }
   }
 
-  /**
-   * Get workflow execution status
-   */
   getExecution(executionId: string): WorkflowExecution | undefined {
-    return this.executions.get(executionId);
+    return this._executions.get(executionId);
   }
 
-  /**
-   * List all active executions
-   */
+  /** All executions in `running` or `paused` state. */
   getActiveExecutions(): WorkflowExecution[] {
-    return Array.from(this.executions.values()).filter(
+    return Array.from(this._executions.values()).filter(
         execution => execution.status === 'running' || execution.status === 'paused'
     );
   }
 
-  /**
-   * Cancel a running workflow
-   */
+  /** Cancel a running workflow; returns true if it was cancelled. */
   cancelExecution(executionId: string): boolean {
-    const execution = this.executions.get(executionId);
+    const execution = this._executions.get(executionId);
     if (execution && execution.status === 'running') {
-      execution.status = 'failed';
+      this._cancelledExecutionIds.add(executionId);
+      execution.status = 'cancelled';
       execution.errors.push('Workflow cancelled by user');
       return true;
     }
     return false;
   }
 
+  private _isCancelled(execution: WorkflowExecution): boolean {
+    return execution.id !== undefined && this._cancelledExecutionIds.has(execution.id);
+  }
+
   /**
-   * Suggest workflows based on current context
+   * Suggest workflows based on the current URL and (lowercased) page content.
    */
   suggestWorkflows(currentUrl: string, pageContent: string): WorkflowTemplate[] {
     const suggestions: WorkflowTemplate[] = [];
 
-    // GitHub-specific suggestions
     if (currentUrl.includes('github.com')) {
       if (currentUrl.includes('/issues'))
-        suggestions.push(this.templates.get('github_issue_management')!);
-
+        push(suggestions, this._templates.get('github_issue_management'));
       if (currentUrl.includes('/pulls'))
-        suggestions.push(this.templates.get('code_review_workflow')!);
+        push(suggestions, this._templates.get('code_review_workflow'));
 
-      suggestions.push(this.templates.get('repository_analysis')!);
+      push(suggestions, this._templates.get('repository_analysis'));
     }
 
-    // Login form detection
     if (pageContent.includes('password') && pageContent.includes('login'))
-      suggestions.push(this.templates.get('login_workflow')!);
+      push(suggestions, this._templates.get('login_workflow'));
 
-
-    return suggestions.filter(Boolean);
+    return suggestions;
   }
 }
 
-// Global workflow engine instance
+function push<T>(arr: T[], value: T | undefined): void {
+  if (value !== undefined)
+    arr.push(value);
+}
+
+/** Process-wide workflow engine instance. */
 export const workflowEngine = new WorkflowEngine();

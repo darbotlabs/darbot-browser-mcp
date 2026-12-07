@@ -16,6 +16,7 @@
 
 import * as assert from 'assert';
 import * as vscode from 'vscode';
+import { createEndpointUrls, normalizeBaseUrl } from '../../endpoints';
 
 suite('Extension Test Suite', () => {
   vscode.window.showInformationMessage('Start all tests.');
@@ -28,6 +29,8 @@ suite('Extension Test Suite', () => {
   test('Extension should activate', async () => {
     const extension = vscode.extensions.getExtension('darbotlabs.darbot-browser-mcp');
     assert.ok(extension, 'Extension should be installed');
+    if (!extension)
+      return;
     await extension.activate();
     assert.strictEqual(extension.isActive, true, 'Extension should be active');
   });
@@ -40,6 +43,16 @@ suite('Extension Test Suite', () => {
       'darbot-browser-mcp.stopServer',
       'darbot-browser-mcp.restartServer',
       'darbot-browser-mcp.showStatus',
+      'darbot-browser-mcp.openBridgeStatus',
+      'darbot-browser-mcp.openHealth',
+      'darbot-browser-mcp.openRestTools',
+      'darbot-browser-mcp.openOpenApi',
+      'darbot-browser-mcp.copyMcpEndpoint',
+      'darbot-browser-mcp.copyPowerPlatformEndpoint',
+      'darbot-browser-mcp.forwardDevTunnel',
+      'darbot-browser-mcp.setDevTunnelUrl',
+      'darbot-browser-mcp.testEndpoints',
+      'darbot-browser-mcp.openSettings',
     ];
 
     for (const cmd of expectedCommands) {
@@ -55,7 +68,7 @@ suite('Extension Test Suite', () => {
     
     assert.strictEqual(
       config.get('serverPath'),
-      'npx @darbotlabs/darbot-browser-mcp@latest',
+      'npx @darbotlabs/darbot-browser-mcp@2.1.4',
       'serverPath should have default value'
     );
     assert.strictEqual(
@@ -73,6 +86,42 @@ suite('Extension Test Suite', () => {
       true,
       'noSandbox should default to true'
     );
+    assert.strictEqual(
+      config.get('transport'),
+      'http',
+      'transport should default to http'
+    );
+    assert.strictEqual(
+      config.get('http.host'),
+      '127.0.0.1',
+      'HTTP host should default to loopback'
+    );
+    assert.strictEqual(
+      config.get('http.port'),
+      3000,
+      'HTTP port should default to 3000'
+    );
+  });
+});
+
+suite('Endpoint Configuration Test Suite', () => {
+  test('Normalizes endpoint URLs to their server base', () => {
+    assert.strictEqual(
+      normalizeBaseUrl('https://gp7hw9ml-3000.usw2.devtunnels.ms/mcp/'),
+      'https://gp7hw9ml-3000.usw2.devtunnels.ms'
+    );
+    assert.strictEqual(
+      normalizeBaseUrl('https://example.test/api/v1/tools'),
+      'https://example.test'
+    );
+  });
+
+  test('Builds MCP and Power Platform routes from one base URL', () => {
+    const endpoints = createEndpointUrls('http://127.0.0.1:3000');
+    assert.strictEqual(endpoints.mcp, 'http://127.0.0.1:3000/mcp');
+    assert.strictEqual(endpoints.restTools, 'http://127.0.0.1:3000/api/v1/tools');
+    assert.strictEqual(endpoints.powerPlatformBase, 'http://127.0.0.1:3000/api/v1');
+    assert.strictEqual(endpoints.openApi, 'http://127.0.0.1:3000/openapi.json');
   });
 });
 
@@ -80,7 +129,7 @@ suite('Status Notification Test Suite', () => {
   test('Status message format should be correct', () => {
     // Test the expected format of the status message
     const status = 'Stopped';
-    const serverPath = 'npx @darbotlabs/darbot-browser-mcp@latest';
+    const serverPath = 'npx @darbotlabs/darbot-browser-mcp@2.1.4';
     const browser = 'msedge';
     const headless = false;
     const noSandbox = true;
@@ -96,7 +145,7 @@ suite('Status Notification Test Suite', () => {
     // Verify the format matches expected output
     const expectedLines = [
       'Darbot Browser Status: Stopped',
-      'npx @darbotlabs/darbot-browser-mcp@latest',
+      'npx @darbotlabs/darbot-browser-mcp@2.1.4',
       'Browser: msedge',
       'Headless: false',
       'No Sandbox: true',
@@ -117,7 +166,7 @@ suite('Status Notification Test Suite', () => {
 
   test('Status message should show Running state correctly', () => {
     const status = 'Running';
-    const serverPath = '@darbotlabs/darbot-browser-mcp@latest';
+    const serverPath = '@darbotlabs/darbot-browser-mcp@2.1.4';
     const browser = 'chrome';
     const headless = true;
     const noSandbox = false;

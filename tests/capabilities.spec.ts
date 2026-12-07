@@ -15,132 +15,67 @@
  */
 
 import { test, expect } from './fixtures.js';
+import { allTools, visionOnlyTools } from '../src/tools.js';
 
-test('test snapshot tool list', async ({ client }) => {
-  const { tools } = await client.listTools();
-  expect(new Set(tools.map(t => t.name))).toEqual(new Set([
-    'browser_analyze_context',
-    'browser_clear_cookies',
-    'browser_click',
-    'browser_clock_fast_forward',
-    'browser_clock_install',
-    'browser_clock_pause',
-    'browser_clock_resume',
-    'browser_clock_set_fixed_time',
-    'browser_close',
-    'browser_configure_memory',
-    'browser_console_filtered',
-    'browser_console_messages',
-    'browser_delete_profile',
-    'browser_drag',
-    'browser_emulate_geolocation',
-    'browser_emulate_media',
-    'browser_emulate_timezone',
-    'browser_execute_intent',
-    'browser_execute_workflow',
-    'browser_file_upload',
-    'browser_generate_playwright_test',
-    'browser_get_cookies',
-    'browser_get_local_storage',
-    'browser_handle_dialog',
-    'browser_hover',
-    'browser_install',
-    'browser_list_profiles',
-    'browser_navigate',
-    'browser_navigate_back',
-    'browser_navigate_forward',
-    'browser_network_requests',
-    'browser_pdf_save',
-    'browser_performance_metrics',
-    'browser_press_key',
-    'browser_resize',
-    'browser_save_profile',
-    'browser_save_storage_state',
-    'browser_scroll',
-    'browser_scroll_to_element',
-    'browser_select_option',
-    'browser_set_cookie',
-    'browser_set_local_storage',
-    'browser_snapshot',
-    'browser_start_autonomous_crawl',
-    'browser_switch_profile',
-    'browser_tab_close',
-    'browser_tab_list',
-    'browser_tab_new',
-    'browser_tab_select',
-    'browser_take_screenshot',
-    'browser_type',
-    'browser_wait_for',
-  ]));
-});
+function toolNames(tools: typeof allTools): string[] {
+  return [...new Set(tools.map(tool => tool.schema.name))].sort();
+}
 
-test('test vision tool list', async ({ visionClient }) => {
-  const { tools: visionTools } = await visionClient.listTools();
-  expect(new Set(visionTools.map(t => t.name))).toEqual(new Set([
-    'browser_analyze_context',
-    'browser_clear_cookies',
-    'browser_clock_fast_forward',
-    'browser_clock_install',
-    'browser_clock_pause',
-    'browser_clock_resume',
-    'browser_clock_set_fixed_time',
-    'browser_close',
-    'browser_configure_memory',
-    'browser_console_filtered',
-    'browser_console_messages',
-    'browser_delete_profile',
-    'browser_emulate_geolocation',
-    'browser_emulate_media',
-    'browser_emulate_timezone',
-    'browser_execute_intent',
-    'browser_execute_workflow',
-    'browser_file_upload',
-    'browser_generate_playwright_test',
-    'browser_get_cookies',
-    'browser_get_local_storage',
-    'browser_handle_dialog',
-    'browser_install',
-    'browser_list_profiles',
-    'browser_navigate',
-    'browser_navigate_back',
-    'browser_navigate_forward',
-    'browser_network_requests',
-    'browser_pdf_save',
-    'browser_performance_metrics',
-    'browser_press_key',
-    'browser_resize',
-    'browser_save_profile',
-    'browser_save_storage_state',
-    'browser_screen_capture',
-    'browser_screen_click',
-    'browser_screen_drag',
-    'browser_screen_move_mouse',
-    'browser_screen_type',
-    'browser_scroll',
-    'browser_scroll_to_element',
-    'browser_set_cookie',
-    'browser_set_local_storage',
-    'browser_start_autonomous_crawl',
-    'browser_switch_profile',
-    'browser_tab_close',
-    'browser_tab_list',
-    'browser_tab_new',
-    'browser_tab_select',
-    'browser_wait_for',
-  ]));
-});
+const expectedTools = toolNames(allTools);
+const expectedVisionOnlyTools = toolNames(visionOnlyTools);
 
-test('test capabilities', async ({ startClient }) => {
-  const { client } = await startClient({
-    args: ['--caps="core"'],
+test.describe('capabilities', () => {
+  test('it should expose the full tool list including vision tools', async ({ client }) => {
+    const { tools } = await client.listTools();
+
+    expect(tools.map(tool => tool.name).sort()).toEqual(expectedTools);
+    expect(expectedTools).toContain('browser_evaluate');
+    expect(expectedTools).toContain('browser_discover_profiles');
+    expect(expectedTools).toContain('browser_export_session_state');
+    expect(expectedTools).toContain('browser_import_session_state');
+    expect(expectedTools).toContain('browser_import_workspace_metadata');
+    for (const name of expectedVisionOnlyTools)
+      expect(tools.map(tool => tool.name)).toContain(name);
   });
-  const { tools } = await client.listTools();
-  const toolNames = tools.map(t => t.name);
-  expect(toolNames).not.toContain('browser_file_upload');
-  expect(toolNames).not.toContain('browser_pdf_save');
-  expect(toolNames).not.toContain('browser_screen_capture');
-  expect(toolNames).not.toContain('browser_screen_click');
-  expect(toolNames).not.toContain('browser_screen_drag');
-  expect(toolNames).not.toContain('browser_screen_move_mouse');
-  expect(toolNames).not.toContain('browser_screen_type');
+
+  test('coordinate-based screen tools are reachable in the unified registry', async ({ client }) => {
+    const { tools } = await client.listTools();
+    const names = tools.map(tool => tool.name);
+
+    expect(names).toContain('browser_screen_capture');
+    expect(names).toContain('browser_screen_click');
+    expect(names).toContain('browser_screen_drag');
+    expect(names).toContain('browser_screen_move_mouse');
+    expect(names).toContain('browser_screen_type');
+    // Snapshot-based counterparts stay available in the same session.
+    expect(names).toContain('browser_snapshot');
+    expect(names).toContain('browser_click');
+  });
+
+  test('the native screen tool client includes the complete tool surface', async ({ visionClient }) => {
+    const { tools } = await visionClient.listTools();
+
+    expect(tools.map(tool => tool.name).sort()).toEqual(expectedTools);
+  });
+
+  test('it should hide non-core tools when core capabilities are requested', async ({ startClient }) => {
+    const { client } = await startClient({
+      args: ['--caps="core"'],
+    });
+
+    const { tools } = await client.listTools();
+    const toolNames = tools.map(tool => tool.name);
+    expect(toolNames).toContain('browser_evaluate');
+    expect(toolNames).toContain('browser_discover_profiles');
+    expect(toolNames).toContain('browser_export_session_state');
+    expect(toolNames).toContain('browser_import_session_state');
+    expect(toolNames).toContain('browser_import_workspace_metadata');
+    expect(toolNames).not.toContain('browser_file_upload');
+    expect(toolNames).not.toContain('browser_pdf_save');
+    expect(toolNames).toContain('browser_screen_capture');
+    expect(toolNames).toContain('browser_screen_click');
+    expect(toolNames).toContain('browser_screen_drag');
+    expect(toolNames).toContain('browser_screen_move_mouse');
+    expect(toolNames).toContain('browser_screen_type');
+  });
 });

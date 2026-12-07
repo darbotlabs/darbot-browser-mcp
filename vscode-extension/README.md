@@ -1,145 +1,151 @@
-# Darbot Browser MCP - VS Code Extension
-
-![Darbot Banner](https://raw.githubusercontent.com/darbotlabs/darbot-browser-mcp/main/assets/darbot_logo_icon_pack/darbot-horizontal-banner-1500x500.png)
-
-**Your Autonomous Browser Companion for VS Code**
-
-Transform your coding workflow with intelligent autonomous browser capabilities directly integrated into VS Code. This extension provides seamless access to 52 autonomous browser tools through GitHub Copilot Chat, enabling you to automate web interactions, test applications, and manage browser sessions without leaving your IDE.
+# Darbot Browser MCP — Local VS Code Extension
 
 [![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/darbotlabs.darbot-browser-mcp?style=flat-square&color=0098FF&label=Marketplace)](https://marketplace.visualstudio.com/items?itemName=darbotlabs.darbot-browser-mcp)
 [![Downloads](https://img.shields.io/visual-studio-marketplace/d/darbotlabs.darbot-browser-mcp?style=flat-square&color=0098FF)](https://marketplace.visualstudio.com/items?itemName=darbotlabs.darbot-browser-mcp)
-[![Rating](https://img.shields.io/visual-studio-marketplace/r/darbotlabs.darbot-browser-mcp?style=flat-square&color=0098FF)](https://marketplace.visualstudio.com/items?itemName=darbotlabs.darbot-browser-mcp)
+[![License](https://img.shields.io/badge/license-Apache--2.0-green?style=flat-square)](https://www.apache.org/licenses/LICENSE-2.0)
 
----
+Registers the **Darbot Browser MCP** server as a Model Context Protocol
+provider for VS Code's chat / agent mode, and exposes Command Palette
+actions for managing a stand-alone server process.
 
-## Features
+- **Version:** 2.1.4
+- **VS Code engine:** ^1.132.0
+- **Server tool count:** 68 (snapshot, session portability, and coordinate-screen tools)
+- **Default browser:** Microsoft Edge (`msedge`)
 
-- **Multi-Browser Support** - Edge, Chrome, Firefox, WebKit autonomous control
-- **Smart Snapshots** - AI-optimized autonomous accessibility snapshots
-- **Autonomous Interactions** - Autonomous click, type, navigate, form filling, drag & drop
-- **Autonomous Work Profiles** - Autonomously save and restore complete browser sessions
-- **Native VS Code Integration** - Seamless autonomous MCP server with GitHub Copilot Chat
-- **Real-time Autonomous Control** - Live autonomous browser operations from your IDE
-- **Status Management** - Start/Stop server with visual status indicators
-- **Autonomous Test Generation** - Autonomously generate automated tests from browser interactions
-- **Mobile Emulation** - Autonomous testing of responsive designs with device emulation
-- **Professional Grade** - Enterprise-ready autonomous browser with comprehensive error handling
+## What it does
 
-## Installation
+This extension is a thin, fully-typed wrapper around the published
+[`@darbotlabs/darbot-browser-mcp`](https://www.npmjs.com/package/@darbotlabs/darbot-browser-mcp)
+CLI. It does **not** bundle a browser or implement any tool logic itself.
 
-### **Automatic Setup (Recommended)**
-1. **Install the extension** from the VS Code marketplace
-2. **Auto-configuration**: The extension automatically:
-   - Registers the MCP server with VS Code's language model API
-   - Auto-starts the browser server when VS Code launches (configurable)
-   - Provides status bar indicator for server state
-3. **Use with GitHub Copilot**: Ask Copilot to "take a screenshot of example.com"
+It exposes two integration paths:
 
-### **Manual Control**
-Use the Command Palette (`Ctrl+Shift+P`) for manual server control:
-- `Darbot Browser MCP: Start Server` - Start the browser server
-- `Darbot Browser MCP: Stop Server` - Stop the browser server  
-- `Darbot Browser MCP: Show Status` - View current configuration
+1. **Managed HTTP mode (default)** — the extension supervises one local
+   server on port 3000 and registers `http://127.0.0.1:3000/mcp` with
+   VS Code. The same process exposes `/api/v1`, health, and OpenAPI routes
+   for Copilot Studio, Power Platform, and Dev Tunnels.
+2. **Stdio mode** — set `darbot-browser-mcp.transport` to `stdio` to retain
+   process-only MCP behavior without an HTTP listener.
 
-### **What Happens After Installation**
-When you first activate the extension:
-- **Registers MCP server** via VS Code's `McpServerDefinitionProvider` API
-- **Auto-starts server** by default (configurable via `darbot-browser-mcp.autoStart`)
-- **Adds status bar indicator** showing server state (Running/Stopped)
-- **Ready to use** with GitHub Copilot Chat immediately
+## Install
 
-## Usage Examples
+From the VS Code Marketplace:
 
-**With GitHub Copilot Chat:**
-```
-User: "Take a screenshot of example.com"
-I'll autonomously navigate to example.com and capture a screenshot for you.
-
-User: "Navigate to example.com and click the More information link"  
-I'll autonomously navigate to example.com and locate the "More information..." link to click.
-
-User: "Save this browser session as 'research-profile'"
-I'll autonomously save the current browser state as a work profile named 'research-profile'.
-
-User: "Fill out the contact form with test data"
-I'll autonomously fill the contact form with appropriate test data.
-
-User: "Generate an automated test for the login flow"
-I'll autonomously create an automated test based on the current page interactions.
+```text
+ext install darbotlabs.darbot-browser-mcp
 ```
 
-**Direct Commands:**
-- `Ctrl+Shift+P` → "Darbot Browser MCP: Start Server"
-- Use status bar indicator to monitor server health
-- Configure browser preferences in VS Code settings
+Or `Ctrl+Shift+P` → *Extensions: Install Extensions* → search
+*Darbot Browser MCP*.
 
-## Configuration
+## First-run experience
 
-- `darbot-browser-mcp.serverPath`: Path or command to start the Browser MCP server (default: `npx @darbotlabs/darbot-browser-mcp@latest`)
-- `darbot-browser-mcp.autoStart`: Automatically start the server when VS Code starts (default: `false`)
-- `darbot-browser-mcp.autoConfigureMCP`: Automatically configure MCP settings when first activated (default: `true`)
-- `darbot-browser-mcp.logLevel`: Log level for the server (error, warn, info, debug) (default: `info`)
+On first activation the extension:
 
-### Advanced Configuration
-
-You can also configure the server with additional arguments by modifying the `serverPath` setting:
-
-```json
-{
-  "darbot-browser-mcp.serverPath": "npx @darbotlabs/darbot-browser-mcp@latest --headless --device 'iPhone 15'"
-}
-```
-
-Common configuration options:
-- `--headless`: Run browser in headless mode
-- `--device "iPhone 15"`: Emulate mobile devices
-- `--isolated`: Use isolated browser sessions
-- `--vision`: Enable vision mode for screenshot-based interactions
+1. Creates the *Darbot Browser MCP* output channel.
+2. Adds a status bar item (`$(browser) MCP: Stopped`) wired to
+   `Darbot Browser MCP: Show Server Status`.
+3. Registers the MCP server definition provider (if `vscode.lm` is
+   available — VS Code 1.132+).
+4. If `darbot-browser-mcp.autoConfigureMCP` is `true` (default), checks
+   whether the user has enabled VS Code's MCP Gallery (`chat.mcp.gallery.enabled`)
+   and offers to flip it on.
+5. Auto-starts the stand-alone server only if
+   `darbot-browser-mcp.autoStart` is `true` (default: `false`).
+6. Adds a **Darbot Browser MCP** Explorer view with server, MCP, REST,
+   OpenAPI, and Dev Tunnel controls.
 
 ## Commands
 
-- `Darbot Browser MCP: Start Server`: Start the Browser MCP server
-- `Darbot Browser MCP: Stop Server`: Stop the Browser MCP server  
-- `Darbot Browser MCP: Show Status`: Show server status and controls
+| Command palette entry                              | ID                                                   |
+| -------------------------------------------------- | ---------------------------------------------------- |
+| Darbot Browser MCP: **Start MCP Server**           | `darbot-browser-mcp.startServer`                     |
+| Darbot Browser MCP: **Stop MCP Server**            | `darbot-browser-mcp.stopServer`                      |
+| Darbot Browser MCP: **Restart MCP Server**         | `darbot-browser-mcp.restartServer`                   |
+| Darbot Browser MCP: **Show Server Status**         | `darbot-browser-mcp.showStatus`                      |
+| Darbot Browser MCP: **Open Bridge Status**         | `darbot-browser-mcp.openBridgeStatus`                |
+| Darbot Browser MCP: **Open Health Endpoint**       | `darbot-browser-mcp.openHealth`                      |
+| Darbot Browser MCP: **Open REST Tool List**        | `darbot-browser-mcp.openRestTools`                   |
+| Darbot Browser MCP: **Open OpenAPI Document**      | `darbot-browser-mcp.openOpenApi`                     |
+| Darbot Browser MCP: **Copy MCP Endpoint**          | `darbot-browser-mcp.copyMcpEndpoint`                 |
+| Darbot Browser MCP: **Copy Power Platform REST URL** | `darbot-browser-mcp.copyPowerPlatformEndpoint`     |
+| Darbot Browser MCP: **Forward HTTP Port with VS Code** | `darbot-browser-mcp.forwardDevTunnel`             |
+| Darbot Browser MCP: **Set Dev Tunnel URL**         | `darbot-browser-mcp.setDevTunnelUrl`                 |
+| Darbot Browser MCP: **Test Local and Dev Tunnel Endpoints** | `darbot-browser-mcp.testEndpoints`           |
 
-## Requirements
+## Settings
 
-- **Node.js**: Version 23.0.0 or higher
-- **VS Code**: Version 1.96.0 or higher (MCP support required)
-- **Browser**: Microsoft Edge (recommended) or Chrome/Firefox/WebKit
+| Setting                                       | Default                                                | Purpose                                                                                              |
+| --------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `darbot-browser-mcp.serverPath`               | `npx @darbotlabs/darbot-browser-mcp@2.1.4`             | Command line used to start the server. First whitespace-separated token is the executable.            |
+| `darbot-browser-mcp.autoStart`                | `false`                                                | Spawn the server automatically when VS Code starts.                                                  |
+| `darbot-browser-mcp.autoConfigureMCP`         | `true`                                                 | Offer to enable `chat.mcp.gallery.enabled` on first activation.                                       |
+| `darbot-browser-mcp.transport`                | `http`                                                 | Use a shared HTTP server or legacy process-only `stdio`.                                               |
+| `darbot-browser-mcp.logLevel`                 | `info`                                                 | One of `error` / `warn` / `info` / `debug`. Exposed to the server as `DARBOT_LOG_LEVEL`; debug also enables Darbot debug namespaces. |
+| `darbot-browser-mcp.browser`                  | `msedge`                                               | `msedge` / `chrome` / `firefox` / `webkit`.                                                          |
+| `darbot-browser-mcp.headless`                 | `false`                                                | Forward `--headless` to the server.                                                                  |
+| `darbot-browser-mcp.noSandbox`                | `true`                                                 | Forward `--no-sandbox` (required inside many containers; harmless on the desktop).                   |
+| `darbot-browser-mcp.http.host`                | `127.0.0.1`                                            | Bind address for the managed HTTP server.                                                              |
+| `darbot-browser-mcp.http.port`                | `3000`                                                 | Local port exposing `/mcp`, `/api/v1`, health, and OpenAPI.                                            |
+| `darbot-browser-mcp.http.startupTimeout`      | `15000`                                                | Startup wait for the `/live` endpoint, in milliseconds.                                                |
+| `darbot-browser-mcp.devTunnel.url`            | empty                                                   | Public Dev Tunnel base URL used by integration commands and probes.                                    |
+| `darbot-browser-mcp.devTunnel.promptOnStart`  | `false`                                                 | Open VS Code's native **Forward a Port** flow after HTTP startup.                                      |
+| `darbot-browser-mcp.bridgeStatusUrl`          | `http://localhost:9223/health`                         | URL opened by the *Open Bridge Status* command.                                                      |
+
+## Copilot Studio and Power Platform through a Dev Tunnel
+
+1. Run **Darbot Browser MCP: Start MCP Server**.
+2. Run **Darbot Browser MCP: Forward HTTP Port with VS Code** and forward
+   port `3000`.
+3. In the VS Code **Ports** view, set **Port Visibility** to **Public** for
+   development testing.
+4. Run **Darbot Browser MCP: Set Dev Tunnel URL** and paste the generated
+   `https://...devtunnels.ms` URL. URLs ending in `/mcp/` are normalized.
+5. Run **Darbot Browser MCP: Test Local and Dev Tunnel Endpoints**.
+6. Use **Copy MCP Endpoint** for Streamable HTTP clients or **Copy Power
+   Platform REST URL** for the connector's `/api/v1` base.
+
+Dev Tunnels are intended for development. Production connectors should use
+a stable HTTPS service with Microsoft Entra ID authentication.
+
+## Workspace-local development
+
+If the open workspace contains a `cli.js` at its root (i.e. the
+darbot-browser-mcp repo itself), the extension prefers `node cli.js`
+over the configured `serverPath`. This lets contributors test changes to
+the server without reinstalling the npm package.
+
+## Usage with GitHub Copilot Chat
+
+Once the MCP Gallery is enabled and the server is registered, the 68
+browser tools appear as `darbot/*` tools in agent mode. Sample prompts:
+
+```text
+Take a screenshot of example.com.
+Navigate to https://example.com and click the "More information…" link.
+Save the current browser session as a work profile named "research".
+Generate a Playwright test for the login flow on https://app.contoso.com.
+```
 
 ## Troubleshooting
 
-**Extension not loading?**
-- Check VS Code Developer Console (`Ctrl+Shift+I`)
-- Verify Node.js 23+ is installed
-- Ensure VS Code 1.96+ with MCP support
-
-**Browser automation failing?**
-- Confirm Microsoft Edge is installed
-- Check firewall/antivirus blocking browser automation
-- Try disabling sandbox mode in extension settings
-
-**MCP server not discovered?**
-- Restart VS Code after installation
-- Use Command Palette: "MCP: Show Installed Servers"
-- Check extension status in "Extensions" panel
-
-**Server not auto-starting?**
-- Check setting: `"darbot-browser-mcp.autoStart": true`
-- Verify in Output panel: "Darbot Browser MCP"
+- **Status bar shows `MCP: Stopped` but agent mode works.** That's normal —
+  this applies only when `darbot-browser-mcp.transport` is `stdio`. In the
+  default HTTP mode, agent discovery starts or reuses the managed port.
+- **Dev Tunnel returns `502 Bad Gateway`.** The forwarding relay exists, but
+  no Darbot HTTP process is listening on the forwarded port. Start the
+  managed server and confirm `http://127.0.0.1:3000/live` returns HTTP 200.
+- **`npx` fetches the server every cold-start.** Set `serverPath` to a
+  globally-installed CLI (`darbot-browser-mcp`) after running
+  `npm i -g @darbotlabs/darbot-browser-mcp`.
+- **`npm ERR! ETARGET` for version `2.1.4`.** The exact version must exist in
+  the npm registry for the default command to work without a workspace. For
+  local repository testing, open the darbot-browser-mcp repository as the VS
+  Code workspace; the extension will use its root `cli.js` directly instead.
+- **MSEdge profile lock errors.** Close any open Edge windows or set
+  `darbot-browser-mcp.browser` to `chrome` for a separate profile.
 
 ## License
 
-Apache License 2.0 - see [LICENSE](https://github.com/darbotlabs/darbot-browser-mcp/blob/main/LICENSE) for details.
-
-## Links
-
-- **[GitHub Repository](https://github.com/darbotlabs/darbot-browser-mcp)** - Source code and documentation
-- **[Issues & Support](https://github.com/darbotlabs/darbot-browser-mcp/issues)** - Bug reports and feature requests
-- **[Darbot Labs](https://github.com/darbotlabs)** - More AI automation tools
-
----
-
-
-**Made with <3 by Darbot Labs**
+Apache License 2.0 — see [`LICENSE`](./LICENSE).

@@ -52,8 +52,9 @@ export function isDevTunnelRequest(req: IncomingMessage, config: TunnelAuthConfi
     return false;
 
   // Check X-Forwarded-Host for tunnel domain
-  const forwardedHost = req.headers['x-forwarded-host'] as string | undefined;
-  if (forwardedHost) {
+  const forwardedHostHeader = req.headers['x-forwarded-host'];
+  const forwardedHost = Array.isArray(forwardedHostHeader) ? forwardedHostHeader[0] : forwardedHostHeader;
+  if (config.trustForwardedHeaders && forwardedHost) {
     return config.allowedDomains.some(domain =>
       forwardedHost.endsWith(domain)
     );
@@ -92,7 +93,7 @@ export function extractTunnelInfo(req: IncomingMessage): TunnelAuthResult {
     return {
       authenticated: true,
       githubUser,
-      tunnelId: tunnelSession,
+      ...(tunnelSession !== undefined && { tunnelId: tunnelSession }),
     };
   }
 
@@ -100,7 +101,7 @@ export function extractTunnelInfo(req: IncomingMessage): TunnelAuthResult {
   // This is acceptable for public tunnels
   return {
     authenticated: true,
-    tunnelId: tunnelSession,
+    ...(tunnelSession !== undefined && { tunnelId: tunnelSession }),
   };
 }
 

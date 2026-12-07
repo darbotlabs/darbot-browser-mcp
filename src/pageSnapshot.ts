@@ -15,16 +15,19 @@
  */
 
 import * as playwright from 'playwright';
+
 import { callOnPageNoTrace } from './tools/utils.js';
 
-type SnapshotResult = string | { full: string };
-
-type PageEx = playwright.Page & {
-  _snapshotForAI: () => Promise<SnapshotResult>;
-};
-
+/**
+ * Captures the latest AI-oriented snapshot of a page and exposes it as text
+ * plus a locator factory for `aria-ref` references found inside the snapshot.
+ *
+ * As of playwright-core 1.60 the internal `_snapshotForAI()` helper has been
+ * removed in favor of the public `page.ariaSnapshot({ mode: 'ai' })` API,
+ * which returns the YAML string directly (no payload-shape variance).
+ */
 export class PageSnapshot {
-  private _page: playwright.Page;
+  private readonly _page: playwright.Page;
   private _text!: string;
 
   constructor(page: playwright.Page) {
@@ -41,21 +44,11 @@ export class PageSnapshot {
     return this._text;
   }
 
-  private async _build() {
-    const snapshotResult = await callOnPageNoTrace(this._page, page => (page as PageEx)._snapshotForAI());
-    // Handle both old (string) and new (object with full property) Playwright snapshot formats
-    let snapshot: string;
-    if (typeof snapshotResult === 'string') {
-      snapshot = snapshotResult;
-    } else if (snapshotResult && typeof snapshotResult === 'object') {
-      // Try different known property names for the snapshot text
-      snapshot = (snapshotResult as any).full 
-        ?? (snapshotResult as any).text 
-        ?? (snapshotResult as any).snapshot
-        ?? JSON.stringify(snapshotResult, null, 2);
-    } else {
-      snapshot = String(snapshotResult);
-    }
+  private async _build(): Promise<void> {
+    const snapshot = await callOnPageNoTrace(
+        this._page,
+        page => page.ariaSnapshot({ mode: 'ai' }),
+    );
     this._text = [
       `- Page Snapshot`,
       '```yaml',

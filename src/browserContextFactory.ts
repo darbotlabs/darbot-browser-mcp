@@ -28,6 +28,34 @@ import type { BrowserInfo, LaunchBrowserRequest } from './browserServer.js';
 
 const testDebug = debug('pw:mcp:test');
 
+/**
+ * Suppress the `navigator.webdriver` flag every newly-created context exposes.
+ *
+ * Playwright launches Chromium with `--enable-automation`, which causes pages
+ * to see `navigator.webdriver === true`. Many sites (e.g. anti-bot WAFs)
+ * gate user-agent behaviour on this flag and either rate-limit or outright
+ * block automation. Since the entire point of darbot-browser-mcp is to drive
+ * a real user-facing workflow, we override the property to `false` in every
+ * future document via `addInitScript`. Existing pages need no fix-up because
+ * contexts always run the init script on next navigation/document.
+ *
+ * Implemented as a context-scoped tweak (not a global launch flag) so it
+ * survives `--isolated`, persistent and remote/CDP launch modes.
+ */
+async function hardenAutomationContext(browserContext: playwright.BrowserContext): Promise<void> {
+  await browserContext.addInitScript(() => {
+    try {
+      Object.defineProperty(Navigator.prototype, 'webdriver', {
+        configurable: true,
+        enumerable: true,
+        get: () => false,
+      });
+    } catch {
+      // Ignore: a page may already have an immutable property here.
+    }
+  });
+}
+
 export function contextFactory(browserConfig: FullConfig['browser']): BrowserContextFactory {
   if (browserConfig.remoteEndpoint)
     return new RemoteContextFactory(browserConfig);
@@ -77,6 +105,7 @@ class BaseContextFactory implements BrowserContextFactory {
     testDebug(`create browser context (${this.name})`);
     const browser = await this._obtainBrowser();
     const browserContext = await this._doCreateContext(browser);
+    await hardenAutomationContext(browserContext);
     return { browserContext, close: () => this._closeBrowserContext(browserContext, browser) };
   }
 
@@ -130,7 +159,10 @@ class CdpContextFactory extends BaseContextFactory {
   }
 
   protected override async _doCreateContext(browser: playwright.Browser): Promise<playwright.BrowserContext> {
-    return this.browserConfig.isolated ? await browser.newContext() : browser.contexts()[0];
+    if (this.browserConfig.isolated)
+      return await browser.newContext();
+    // CDP-connected browsers always expose at least the default context.
+    return browser.contexts()[0]!;
   }
 }
 
@@ -165,6 +197,15 @@ class PersistentContextFactory implements BrowserContextFactory {
     testDebug('create browser context (persistent)');
     const userDataDir = this.browserConfig.userDataDir ?? await this._createUserDataDir();
 
+    // Fast-fail when the same in-process factory already holds the data dir
+    // (typical when a second MCP client connects to a persistent HTTP server).
+    // Avoids spawning a second msedge that the OS singleton lock would race
+    // and tear down, which previously surfaced as the opaque "Target page,
+    // context or browser has been closed" message instead of the actionable
+    // --isolated guidance.
+    if (this._userDataDirs.has(userDataDir))
+      throw new Error(`Browser is already in use for ${userDataDir}, use --isolated to run multiple instances of the same browser`);
+
     this._userDataDirs.add(userDataDir);
     testDebug('lock user data dir', userDataDir);
 
@@ -177,6 +218,7 @@ class PersistentContextFactory implements BrowserContextFactory {
           handleSIGINT: false,
           handleSIGTERM: false,
         });
+        await hardenAutomationContext(browserContext);
         const close = () => this._closeBrowserContext(browserContext, userDataDir);
         return { browserContext, close };
       } catch (error: any) {
@@ -187,9 +229,14 @@ class PersistentContextFactory implements BrowserContextFactory {
           await new Promise(resolve => setTimeout(resolve, 1000));
           continue;
         }
+        // Out-of-process contention drops the lock cleanly but Playwright now
+        // surfaces it as a generic "Target ... has been closed" message; the
+        // user should still be steered toward --isolated.
+        this._userDataDirs.delete(userDataDir);
         throw error;
       }
     }
+    this._userDataDirs.delete(userDataDir);
     throw new Error(`Browser is already in use for ${userDataDir}, use --isolated to run multiple instances of the same browser`);
   }
 
@@ -222,6 +269,23 @@ export class BrowserServerContextFactory extends BaseContextFactory {
     super('persistent', browserConfig);
   }
 
+  override async createContext(): Promise<{ browserContext: playwright.BrowserContext, close: () => Promise<void> }> {
+    testDebug('create browser context (browser agent)');
+    const browser = await this._obtainBrowser();
+    const browserContext = await this._doCreateContext(browser);
+    await hardenAutomationContext(browserContext);
+    return {
+      browserContext,
+      // The browser-agent process owns the remote browser. MCP sessions must
+      // not close its shared default context or disconnect other clients.
+      close: async () => {
+        if (this.browserConfig.isolated)
+          await browserContext.close().catch(() => {});
+        this._browserPromise = undefined;
+      },
+    };
+  }
+
   protected override async _doObtainBrowser(): Promise<playwright.Browser> {
     const response = await fetch(new URL(`/json/launch`, this.browserConfig.browserAgent), {
       method: 'POST',
@@ -235,11 +299,16 @@ export class BrowserServerContextFactory extends BaseContextFactory {
     const info = await response.json() as BrowserInfo;
     if (info.error)
       throw new Error(info.error);
-    return await playwright.chromium.connectOverCDP(`http://localhost:${info.cdpPort}/`);
+    // Prefer IPv4 loopback: on Windows `localhost` often resolves to ::1 first while
+    // Chromium's CDP endpoint is bound to 127.0.0.1, causing ECONNREFUSED.
+    return await playwright.chromium.connectOverCDP(`http://127.0.0.1:${info.cdpPort}/`);
   }
 
   protected override async _doCreateContext(browser: playwright.Browser): Promise<playwright.BrowserContext> {
-    return this.browserConfig.isolated ? await browser.newContext() : browser.contexts()[0];
+    if (this.browserConfig.isolated)
+      return await browser.newContext();
+    // Remote-connected browsers always expose at least the default context.
+    return browser.contexts()[0]!;
   }
 
   private async _createUserDataDir() {
@@ -249,12 +318,26 @@ export class BrowserServerContextFactory extends BaseContextFactory {
   }
 }
 
+/**
+ * Ensure Chromium-family launches expose a CDP endpoint. Playwright 1.60+
+ * ignores the old `launchOptions.cdpPort` knob; pass remote-debugging flags.
+ */
 async function injectCdpPort(browserConfig: FullConfig['browser']) {
-  if (browserConfig.browserName === 'chromium')
-    (browserConfig.launchOptions as any).cdpPort = await findFreePort();
+  if (browserConfig.browserName !== 'chromium')
+    return;
+  const launchOptions = browserConfig.launchOptions as playwright.LaunchOptions & { cdpPort?: number };
+  if (launchOptions.args?.some(a => String(a).includes('remote-debugging-port')))
+    return;
+  const cdpPort = await findFreePort();
+  launchOptions.cdpPort = cdpPort;
+  launchOptions.args = [
+    ...(launchOptions.args ?? []),
+    `--remote-debugging-port=${cdpPort}`,
+    '--remote-debugging-address=127.0.0.1',
+  ];
 }
 
-async function findFreePort() {
+async function findFreePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const server = net.createServer();
     server.listen(0, () => {

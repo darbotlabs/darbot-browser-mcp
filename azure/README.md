@@ -1,239 +1,149 @@
-# Azure Deployment for Darbot Browser MCP
+# Azure deployment
 
-This directory contains Azure deployment templates and scripts for deploying Darbot Browser MCP with Microsoft Copilot Studio integration capabilities.
+Deploy darbot-browser-mcp to Azure App Service with managed identity, OAuth via Entra, and OpenTelemetry observability.
 
-## Quick Start
-
-### Prerequisites
-- Azure CLI installed and configured (`az login`)
-- Azure subscription with contributor permissions
-- Resource group (will be created if doesn't exist)
-
-### Deploy with Script
-```bash
-# Make sure you're in the project root
-cd darbot-browser-mcp
-
-# Run the deployment script
-./azure/deploy.sh my-resource-group darbot-browser-mcp eastus
-```
-
-### Deploy with Bicep
-```bash
-# Deploy using Bicep template
-az deployment group create \
-  --resource-group my-resource-group \
-  --template-file azure/templates/main.bicep \
-  --parameters @azure/parameters.example.json
-```
+> [!IMPORTANT]
+> The Bicep template provisions a new convention-named stack. It does not
+> discover or upgrade an existing App Service, plan, registry, Key Vault, or
+> monitoring resource. Always run `what-if` and inspect resource names before
+> applying it to a resource group that already contains Darbot resources.
 
 ## Architecture
 
-The deployment creates the following Azure resources:
-
-- **App Service** - Hosts the MCP server with Linux containers
-- **App Service Plan** - Provides compute resources (S1 SKU by default)
-- **Key Vault** - Stores secrets securely (client secret, API keys)
-- **Application Insights** - Monitoring and diagnostics
-- **Log Analytics Workspace** - Centralized logging
-- **Storage Account** - Session storage and artifacts
-
-## Configuration
-
-### Environment Variables
-
-The following environment variables are automatically configured:
-
-#### Authentication
-- `AZURE_TENANT_ID` - Your Azure tenant ID
-- `AZURE_CLIENT_ID` - Application client ID
-- `AZURE_CLIENT_SECRET` - Application secret (stored in Key Vault)
-- `ENTRA_AUTH_ENABLED=true` - Enable Entra ID authentication
-
-#### Copilot Studio Integration  
-- `COPILOT_STUDIO_ENABLED=true` - Enable Copilot Studio features
-- `COPILOT_STUDIO_CALLBACK_URL` - OAuth callback URL
-- `MAX_CONCURRENT_SESSIONS=20` - Maximum browser sessions
-- `SESSION_TIMEOUT_MS=1800000` - Session timeout (30 minutes)
-
-#### Monitoring
-- `AUDIT_LOGGING_ENABLED=true` - Enable audit logging
-- `APPINSIGHTS_INSTRUMENTATIONKEY` - Application Insights key
-- `APPLICATIONINSIGHTS_CONNECTION_STRING` - Connection string
-
-### Custom Configuration
-
-1. Copy `azure/parameters.example.json` to `azure/parameters.json`
-2. Update the parameters with your values:
-   ```json
-   {
-     "parameters": {
-       "appName": { "value": "your-app-name" },
-       "azureTenantId": { "value": "your-tenant-id" },
-       "azureClientId": { "value": "your-client-id" },
-       "copilotStudioCallbackUrl": { "value": "your-callback-url" }
-     }
-   }
-   ```
-3. Deploy using the custom parameters:
-   ```bash
-   az deployment group create \
-     --resource-group my-resource-group \
-     --template-file azure/templates/main.bicep \
-     --parameters @azure/parameters.json
-   ```
-
-## Security
-
-### Authentication Setup
-
-The deployment automatically creates an Azure AD application registration. You can also use an existing one:
-
-```bash
-# Create application registration
-az ad app create \
-  --display-name "Darbot Browser MCP" \
-  --web-redirect-uris "https://your-app.azurewebsites.net/auth/callback"
-
-# Create client secret
-az ad app credential reset --id YOUR_CLIENT_ID
+```mermaid
+flowchart LR
+  User[Copilot Studio / MCP client] -->|HTTPS| App[Azure App Service\nLinux container]
+  App -->|system-assigned MI| ACR[Azure Container Registry]
+  App -->|system-assigned MI| KV[Azure Key Vault]
+  App -->|telemetry| AI[Application Insights]
+  AI --> LAW[Log Analytics]
 ```
 
-### Secure by Default
+## Prerequisites
 
-- HTTPS enforced
-- Client secrets stored in Key Vault
-- Managed identity for Key Vault access
-- Network security configured
-- Application Insights monitoring enabled
+- Azure CLI (`az`) logged in with Contributor on the target subscription.
+- A resource group name, Azure region, short environment, and region code.
+- Optional: PowerShell 7 for `scripts/deploy.ps1`.
 
-## Monitoring
+## Deploy
 
-### Health Checks
+Bicep what-if is the default safety gate; deployment requires confirmation.
 
-The deployment includes comprehensive health monitoring:
-
-- **Health Endpoint**: `https://your-app.azurewebsites.net/health`
-- **Readiness**: `https://your-app.azurewebsites.net/ready`
-- **Liveness**: `https://your-app.azurewebsites.net/live`
-
-### Application Insights
-
-Monitor your deployment with:
-- Performance metrics
-- Error tracking
-- Custom telemetry
-- Availability monitoring
-
-Access via Azure Portal > Your Resource Group > Application Insights
-
-### Logs
-
-View application logs:
 ```bash
-# Stream logs
-az webapp log tail --resource-group my-resource-group --name your-app-name
-
-# View recent logs
-az webapp log show --resource-group my-resource-group --name your-app-name
+export AZURE_RESOURCE_GROUP=rg-darbot-dev-eus
+export AZURE_LOCATION=eastus
+export AZURE_PREFIX=darbot
+export AZURE_ENVIRONMENT=dev
+export AZURE_REGION_CODE=eus
+./azure/scripts/deploy.sh
+./azure/scripts/deploy.sh --confirm --build-image
 ```
 
-## Scaling
+PowerShell:
 
-### Vertical Scaling (Scale Up)
-```bash
-# Scale to a larger SKU
-az appservice plan update \
-  --resource-group my-resource-group \
-  --name your-app-plan \
-  --sku P1
+```powershell
+$env:AZURE_RESOURCE_GROUP = 'rg-darbot-dev-eus'
+$env:AZURE_LOCATION = 'eastus'
+$env:AZURE_PREFIX = 'darbot'
+$env:AZURE_ENVIRONMENT = 'dev'
+$env:AZURE_REGION_CODE = 'eus'
+./azure/scripts/deploy.ps1
+./azure/scripts/deploy.ps1 -Confirm -BuildImage
 ```
 
-### Horizontal Scaling (Scale Out)
-```bash
-# Scale to multiple instances
-az appservice plan update \
-  --resource-group my-resource-group \
-  --name your-app-plan \
-  --number-of-workers 3
+The template creates App Service, App Service Plan, ACR, Key Vault, Application Insights, Log Analytics, and managed-identity RBAC assignments. Names follow `${prefix}-${env}-${region}-${role}` except ACR, which removes hyphens to satisfy Azure naming rules.
+
+## Upgrade an existing App Service without provisioning resources
+
+For an existing deployment, build a new immutable tag in its current ACR and
+change only the existing App Service `linuxFxVersion`. Do not run `azd up`,
+`azd provision`, or this Bicep template when the goal is an in-place image
+upgrade.
+
+```powershell
+$resourceGroup = '<existing-resource-group>'
+$appName = '<existing-app-service>'
+$registryName = '<existing-acr>'
+$registryHost = '<existing-acr>.azurecr.io'
+$tag = '2.1.4-<release-commit>'
+
+az acr build `
+  --registry $registryName `
+  --image "darbot-browser-mcp:$tag" `
+  --file 'azure\docker\Dockerfile.appservice' `
+  --platform linux/amd64 `
+  .
+
+$previousImage = az webapp config show `
+  --resource-group $resourceGroup `
+  --name $appName `
+  --query linuxFxVersion `
+  --output tsv
+
+az webapp config set `
+  --resource-group $resourceGroup `
+  --name $appName `
+  --linux-fx-version "DOCKER|$registryHost/darbot-browser-mcp:$tag"
+
+az webapp restart --resource-group $resourceGroup --name $appName
 ```
 
-### Auto-scaling
-Configure auto-scaling rules in the Azure Portal:
-1. Go to App Service Plan
-2. Select "Scale out (App Service plan)"
-3. Configure rules based on CPU, memory, or custom metrics
+Rollback by restoring `$previousImage` with `az webapp config set` and
+restarting the app. Preserve the existing app settings during an image-only
+upgrade; authentication and registry-credential changes should be separate,
+independently validated operations.
 
-## Troubleshooting
+## Configuration reference
 
-### Common Issues
+Bicep parameters: `prefix`, `environment`, `location`, `regionCode`, `appServiceSku`, `containerRegistrySku`, `containerImage`, `runtime`, `entraTenantId`, `entraClientId`, `authClientSecretName`, `serverBaseUrl`, `healthCheckPath`, `allowedOrigins`, `network`, `extraTags`.
 
-#### 1. Deployment Fails
+App settings: `PORT`, `WEBSITES_PORT`, `SERVER_BASE_URL`, `AZURE_TENANT_ID`, optional `AZURE_CLIENT_ID`, optional Key Vault-referenced `AZURE_CLIENT_SECRET`, `ENTRA_AUTH_ENABLED`, `COPILOT_STUDIO_ENABLED`, `AUDIT_LOGGING_ENABLED`, `MAX_CONCURRENT_SESSIONS`, `SESSION_TIMEOUT_MS`, `APPLICATIONINSIGHTS_CONNECTION_STRING`, `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES`, optional `ALLOWED_ORIGINS`.
+
+No production parameter files or secret values belong in source control. If an OAuth client secret is required, set `authClientSecretName`, deploy, then run:
+
 ```bash
-# Check deployment status
-az deployment group show \
-  --resource-group my-resource-group \
-  --name deployment-name
-
-# View deployment operations
-az deployment operation group list \
-  --resource-group my-resource-group \
-  --name deployment-name
+az keyvault secret set --vault-name <output-key-vault-name> --name <secret-name> --value '<secret-from-safe-store>'
 ```
 
-#### 2. Application Won't Start
-```bash
-# Check application logs
-az webapp log tail --resource-group my-resource-group --name your-app-name
+## Operations
 
-# Check configuration
-az webapp config appsettings list \
-  --resource-group my-resource-group \
-  --name your-app-name
-```
+- New stack: build a new image tag, update `containerImage.tag`, run what-if, then deploy.
+- Existing stack: use the image-only procedure above so no additional Azure resources are created.
+- Scale: change `appServiceSku` or use `az appservice plan update --number-of-workers <n>`.
+- Monitor: use Application Insights live metrics, failures, and Log Analytics queries.
+- Rollback: redeploy the previous image tag and restart the web app.
+- Teardown: `AZURE_RESOURCE_GROUP=<rg> ./azure/scripts/teardown.sh` previews; add `--confirm` to delete tagged resources.
 
-#### 3. Authentication Issues
-- Verify tenant ID, client ID in configuration
-- Check client secret in Key Vault
-- Ensure proper permissions on Azure AD application
+## Browser state and storage
 
-#### 4. Performance Issues
-- Check Application Insights for performance metrics
-- Consider scaling up/out
-- Review browser session limits
+The container starts without `--isolated`, so Playwright uses a persistent
+browser context inside that container instance. The template also sets
+`WEBSITES_ENABLE_APP_SERVICE_STORAGE=false`; browser history, cookies, cache,
+and filesystem session snapshots therefore do not survive container
+replacement unless an operator explicitly configures a supported persistent
+mount.
 
-### Debug Mode
+The runtime does not currently upload browser profiles, session snapshots, or
+audit records to Azure Blob Storage. Provisioning a storage account or granting
+`Storage Blob Data Contributor` does not by itself enable persistence.
 
-Enable debug logging:
-```bash
-az webapp config appsettings set \
-  --resource-group my-resource-group \
-  --name your-app-name \
-  --settings DEBUG=darbot:*
-```
+## Authentication readiness
 
-## Cleanup
+`ALLOW_ANONYMOUS_ACCESS=true` short-circuits all configured authentication
+methods. Disable it only after a client can acquire a token whose audience is
+the Darbot API application. The Entra app registration must expose an API scope,
+and clients must request that custom scope; the Microsoft Graph `User.Read`
+scope produces a Graph-audience token and is not sufficient for Darbot bearer
+validation.
 
-Remove all resources:
-```bash
-# Delete resource group (removes all resources)
-az group delete --name my-resource-group --yes
+## Cost notes
 
-# Or delete individual resources
-az webapp delete --resource-group my-resource-group --name your-app-name
-az appservice plan delete --resource-group my-resource-group --name your-app-plan
-```
+Default `B1` App Service and `Basic` ACR are low-cost development defaults. Production should use Premium v3 App Service, reserved capacity where appropriate, log-retention budgets, and autoscale limits.
 
-## Support
+## Security notes
 
-- Review logs in Application Insights
-- Check health endpoints for service status
-- Create issues on [GitHub](https://github.com/darbotlabs/darbot-browser-mcp/issues)
-- View OpenAPI spec at `https://your-app.azurewebsites.net/openapi.json`
+The App Service is public by default. Restrict access with App Service access restrictions, private endpoints, WAF/Front Door, and `network.publicNetworkAccess=Disabled` only after private connectivity exists. ACR admin user is disabled. Key Vault uses RBAC, soft delete, purge protection, and managed identity. Secrets are referenced from Key Vault, not stored in parameter files.
 
-## Next Steps
+## Disaster recovery
 
-1. **Configure Copilot Studio**: Use the deployed endpoints in your Copilot Studio connector
-2. **Test Integration**: Verify health endpoints and tool functionality
-3. **Monitor Performance**: Set up alerts and dashboards in Azure Monitor
-4. **Scale as Needed**: Adjust resources based on usage patterns
+Keep Bicep parameters, Entra app registration metadata, and image tags in release records. To recover in a paired region, create a new resource group, choose a new `regionCode`, deploy from this template, import or recreate required Key Vault secrets from the approved secret store, push the last known-good image tag to the new ACR, update DNS/OAuth redirect URIs, and validate `/health`, `/openapi.json`, and MCP endpoints before routing users.
