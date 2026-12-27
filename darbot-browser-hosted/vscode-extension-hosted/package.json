@@ -1,7 +1,7 @@
 {
   "name": "darbot-browser-mcp-hosted",
   "displayName": "Darbot Browser MCP Hosted",
-  "description": "On-premises Docker-hosted autonomous browser for VS Code. 68 AI-driven browser tools via local Docker container with portable session-state support and optional enterprise authentication.",
+  "description": "On-premises Docker-hosted autonomous browser for VS Code. 64 AI-driven browser tools via local Docker container with portable session-state support and optional enterprise authentication.",
   "version": "2.1.4",
   "publisher": "darbotlabs",
   "engines": {

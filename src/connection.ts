@@ -15,12 +15,14 @@
  */
 
 import { Server as McpServer } from '@modelcontextprotocol/sdk/server/index.js';
-import { CallToolRequestSchema, ListToolsRequestSchema, Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
+import { CallToolRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema, ReadResourceRequestSchema, Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 
 import { Context } from './context.js';
 import { allTools } from './tools.js';
 import { packageJSON } from './package.js';
+import { resourceProviders } from './resources/index.js';
+import { resolveToolInvocation } from './toolAliases.js';
 
 import { FullConfig, validateConfig } from './config.js';
 
@@ -37,7 +39,22 @@ export function createConnection(
   const server = new McpServer({ name: 'Browser', version: packageJSON.version }, {
     capabilities: {
       tools: {},
+      resources: {},
     }
+  });
+
+  server.setRequestHandler(ListResourcesRequestSchema, async () => {
+    const resources = (await Promise.all(resourceProviders.map(provider => provider.list(context)))).flat();
+    return { resources };
+  });
+
+  server.setRequestHandler(ReadResourceRequestSchema, async request => {
+    for (const provider of resourceProviders) {
+      const contents = await provider.read(context, request.params.uri);
+      if (contents)
+        return { contents: [contents] };
+    }
+    throw new Error(`Resource "${request.params.uri}" not found`);
   });
 
   server.setRequestHandler(ListToolsRequestSchema, async () => {
@@ -63,7 +80,8 @@ export function createConnection(
       content: [{ type: 'text', text: messages.join('\n') }],
       isError: true,
     });
-    const tool = tools.find(tool => tool.schema.name === request.params.name);
+    const invocation = resolveToolInvocation(request.params.name, request.params.arguments);
+    const tool = tools.find(tool => tool.schema.name === invocation.name);
     if (!tool)
       return errorResult(`Tool "${request.params.name}" not found`);
 
@@ -75,7 +93,7 @@ export function createConnection(
       return errorResult(`Tool "${request.params.name}" does not handle the modal state.`, ...context.modalStatesMarkdown());
 
     try {
-      return await context.run(tool, request.params.arguments);
+      return await context.run(tool, invocation.args);
     } catch (error) {
       return errorResult(String(error));
     }

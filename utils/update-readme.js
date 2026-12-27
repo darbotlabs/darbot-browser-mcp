@@ -30,11 +30,11 @@ import navigateTools from '../lib/tools/navigate.js';
 import networkTools from '../lib/tools/network.js';
 import pdfTools from '../lib/tools/pdf.js';
 import * as profilesTools from '../lib/tools/profiles.js';
-import snapshotTools from '../lib/tools/snapshot.js';
+import accessibilitySnapshotTools from '../lib/tools/snapshot.js';
 import tabsTools from '../lib/tools/tabs.js';
 import screenshotTools from '../lib/tools/screenshot.js';
 import testTools from '../lib/tools/testing.js';
-import visionTools from '../lib/tools/vision.js';
+import visualTools from '../lib/tools/visual.js';
 import waitTools from '../lib/tools/wait.js';
 import { execSync } from 'node:child_process';
 
@@ -47,7 +47,7 @@ try {
 
 const categories = {
   'Interactions': [
-    ...snapshotTools,
+    ...accessibilitySnapshotTools,
     ...keyboardTools(true),
     ...waitTools(true),
     ...filesTools(true),
@@ -83,11 +83,7 @@ const categories = {
     ...testTools,
   ],
   'Coordinate-based screen tools': [
-    ...visionTools,
-    ...keyboardTools(),
-    ...waitTools(false),
-    ...filesTools(false),
-    ...dialogsTools(false),
+    ...visualTools,
   ],
 };
 

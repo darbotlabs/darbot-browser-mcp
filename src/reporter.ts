@@ -102,7 +102,13 @@ export class CrawlReporter {
    * Add a crawled state to the report
    */
   addState(state: CrawlState): void {
-    this.report.states.push(state);
+    const existing = this.report.states.findIndex(candidate =>
+      candidate.url === state.url && candidate.stateHash === state.stateHash
+    );
+    if (existing === -1)
+      this.report.states.push(state);
+    else
+      this.report.states[existing] = state;
     this.updateStats();
     this.updateGraph(state);
   }
@@ -131,10 +137,16 @@ export class CrawlReporter {
 
     let reportPath = '';
 
+    if (this.config.includeScreenshots) {
+      await this.copyScreenshots(reportDir);
+      this.updateStats();
+    }
+
     // Generate JSON report
     if (this.config.generateJSON) {
       const jsonPath = path.join(reportDir, 'report.json');
       await fs.promises.writeFile(jsonPath, JSON.stringify(this.report, null, 2));
+      reportPath = jsonPath;
       log('Generated JSON report:', jsonPath);
     }
 
@@ -146,11 +158,6 @@ export class CrawlReporter {
       log('Generated HTML report:', reportPath);
     }
 
-    // Copy screenshots to report directory if enabled
-    if (this.config.includeScreenshots)
-      await this.copyScreenshots(reportDir);
-
-
     return reportPath;
   }
 
@@ -159,10 +166,14 @@ export class CrawlReporter {
    */
   private updateStats(): void {
     const stats = this.report.stats;
-    stats.pagesVisited = this.report.states.filter(s => s.visited).length;
-    stats.totalLinks = this.report.states.reduce((sum, state) => sum + state.links.length, 0);
-    stats.maxDepth = Math.max(...this.report.states.map(s => this.getDepthFromUrl(s.url)));
-    stats.screenshots = this.report.states.filter(s => s.screenshot).length;
+    stats.pagesVisited = new Set(this.report.states.filter(s => s.visited).map(s => s.url)).size;
+    stats.totalLinks = this.report.states.reduce((sum, state) =>
+      sum + new Set(state.links).size, 0);
+    stats.maxDepth = this.report.states.reduce((max, state) =>
+      Math.max(max, state.depth ?? 0), 0);
+    stats.screenshots = this.config.includeScreenshots
+      ? this.report.states.filter(s => s.screenshot && fs.existsSync(s.screenshot)).length
+      : 0;
   }
 
   /**
@@ -170,27 +181,29 @@ export class CrawlReporter {
    */
   private updateGraph(state: CrawlState): void {
     const { nodes, edges } = this.report.graph;
+    const stateNodeId = this.hashUrl(state.url);
 
-    // Add node if not exists
-    if (!nodes.find(n => n.url === state.url)) {
+    const node = nodes.find(n => n.url === state.url);
+    if (!node) {
       nodes.push({
-        id: state.stateHash,
+        id: stateNodeId,
         label: state.title || state.url,
         url: state.url,
-        depth: this.getDepthFromUrl(state.url),
+        depth: state.depth ?? 0,
         visited: state.visited
       });
+    } else {
+      node.label = state.title || state.url;
+      node.depth = state.depth ?? node.depth;
+      node.visited = node.visited || state.visited;
     }
 
-    // Add edges for links
     state.links.forEach(link => {
       const linkHash = this.hashUrl(link);
-      if (!edges.find(e => e.from === state.stateHash && e.to === linkHash)) {
-        edges.push({
-          from: state.stateHash,
-          to: linkHash
-        });
-      }
+      if (!nodes.find(n => n.url === link))
+        nodes.push({ id: linkHash, label: link, url: link, depth: (state.depth ?? 0) + 1, visited: false });
+      if (!edges.find(e => e.from === stateNodeId && e.to === linkHash))
+        edges.push({ from: stateNodeId, to: linkHash });
     });
   }
 
@@ -478,7 +491,9 @@ export class CrawlReporter {
    * Generate screenshot gallery HTML
    */
   private generateScreenshotGallery(): string {
-    const statesWithScreenshots = this.report.states.filter(s => s.screenshot);
+    if (!this.config.includeScreenshots)
+      return '<p>Screenshots were disabled for this crawl.</p>';
+    const statesWithScreenshots = this.report.states.filter(s => s.screenshot && fs.existsSync(s.screenshot));
 
     if (statesWithScreenshots.length === 0)
       return '<p>No screenshots available.</p>';
@@ -520,6 +535,8 @@ export class CrawlReporter {
           await fs.promises.copyFile(state.screenshot, destPath);
         } catch (error) {
           log('Failed to copy screenshot:', error);
+          this.addError(state.url, `Failed to copy screenshot: ${String(error)}`);
+          delete state.screenshot;
         }
       }
     }
@@ -549,17 +566,6 @@ export class CrawlReporter {
     else
       return `${seconds}s`;
 
-  }
-
-  /**
-   * Get depth from URL (simple heuristic)
-   */
-  private getDepthFromUrl(url: string): number {
-    try {
-      return new URL(url).pathname.split('/').filter(segment => segment.length > 0).length;
-    } catch {
-      return 0;
-    }
   }
 
   /**

@@ -4,7 +4,7 @@ This guide explains the autonomous crawl stack: memory, planning, guardrails, re
 
 You'll learn:
 
-- How `browser_start_autonomous_crawl` plans and executes site exploration.
+- How `browser_start_autonomous_crawl` starts, reports, cancels, and finalizes site exploration.
 - What safety controls run before autonomous actions.
 - Where crawl memory and reports are stored.
 
@@ -23,7 +23,7 @@ flowchart LR
 
 ## Memory
 
-The memory layer stores visited URL metadata, accessibility snapshots, screenshots, and state hashes. Hashing prevents repeated work when multiple routes reach the same DOM state. Local file storage is the default; the design leaves room for a `darbot-memory-mcp` connector.
+The memory layer stores visited URL metadata, accessibility snapshots, screenshots, and state hashes. Hashing prevents repeated work when multiple routes reach the same DOM state. Local file storage is the default. Selecting the unavailable `darbot-memory-mcp` connector fails explicitly instead of silently falling back.
 
 ## Planning
 
@@ -47,6 +47,16 @@ await browser_start_autonomous_crawl({
   memoryEnabled: true
 });
 
+const status = await browser_start_autonomous_crawl({
+  operation: "status",
+  sessionId: "<session id from start>"
+});
+
+await browser_start_autonomous_crawl({
+  operation: "cancel",
+  sessionId: "<session id>"
+});
+
 await browser_configure_memory({
   enabled: true,
   connector: "local",
@@ -59,8 +69,8 @@ await browser_configure_memory({
 
 Reports are written under the configured output directory with an HTML overview, raw JSON, screenshots, visited states, errors, and timing data. Treat reports as artifacts; do not commit them unless a test fixture explicitly requires it.
 
-The `browser_memory_list` and `browser_memory_clear` management tools only
-accept storage locations beneath `DARBOT_MEMORY_DIR` (default:
+`browser_memory_manage` accepts `list` and `clear` operations and only uses
+storage locations beneath `DARBOT_MEMORY_DIR` (default:
 `<cwd>/.darbot/memory`). Clear operations remove validated crawl-state files
 only and leave unrelated files untouched.
 

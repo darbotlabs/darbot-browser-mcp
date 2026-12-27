@@ -28,7 +28,7 @@ const screenshot = defineTool({
   schema: {
     name: 'browser_screen_capture',
     title: 'Take a screenshot',
-    description: 'Take a screenshot of the current page',
+    description: 'Capture a screenshot of the current viewport using the native coordinate-based visual tool.',
     inputSchema: z.object({}),
     type: 'readOnly',
   },
@@ -61,8 +61,8 @@ const moveMouse = defineTool({
   capability: 'core',
   schema: {
     name: 'browser_screen_move_mouse',
-    title: 'Move mouse',
-    description: 'Move mouse to a given position',
+    title: 'Move mouse by coordinates',
+    description: 'Move the mouse to viewport coordinates without using an accessibility reference.',
     inputSchema: elementSchema.extend({
       x: z.number().describe('X coordinate'),
       y: z.number().describe('Y coordinate'),
@@ -90,8 +90,8 @@ const click = defineTool({
   capability: 'core',
   schema: {
     name: 'browser_screen_click',
-    title: 'Click',
-    description: 'Click left mouse button',
+    title: 'Click by coordinates',
+    description: 'Click the left mouse button at viewport coordinates instead of an accessibility reference.',
     inputSchema: elementSchema.extend({
       x: z.number().describe('X coordinate'),
       y: z.number().describe('Y coordinate'),
@@ -125,8 +125,8 @@ const drag = defineTool({
   capability: 'core',
   schema: {
     name: 'browser_screen_drag',
-    title: 'Drag mouse',
-    description: 'Drag left mouse button',
+    title: 'Drag by coordinates',
+    description: 'Drag with the left mouse button between viewport coordinates instead of accessibility references.',
     inputSchema: elementSchema.extend({
       startX: z.number().describe('Start X coordinate'),
       startY: z.number().describe('Start Y coordinate'),
@@ -167,8 +167,8 @@ const type = defineTool({
   capability: 'core',
   schema: {
     name: 'browser_screen_type',
-    title: 'Type text',
-    description: 'Type text',
+    title: 'Type at current focus',
+    description: 'Type text through the keyboard into the currently focused visual target. Use browser_type for an accessibility reference.',
     inputSchema: z.object({
       text: z.string().describe('Text to type into the element'),
       submit: z.boolean().optional().describe('Whether to submit entered text (press Enter after)'),

@@ -4,7 +4,7 @@ This guide explains Darbot session-state snapshots and how they differ from real
 
 You'll learn:
 
-- What `browser_save_profile` and `browser_switch_profile` store.
+- What `browser_manage_session_states` saves and restores.
 - How to export and import portable session-state bundles.
 - How to import safe VS Code workspace metadata.
 - Where session states live on each platform.
@@ -16,14 +16,12 @@ A Darbot session state is a snapshot of the current URL, title, cookies, localSt
 
 ## Tools
 
-- `browser_save_profile` saves a named session-state snapshot.
+- `browser_manage_session_states` performs `save`, `restore`, `list`, and `delete`
+  operations on named session-state snapshots.
 - `browser_export_session_state` writes a portable bundle under `--output-dir`.
 - `browser_import_session_state` imports a portable bundle from `--output-dir`.
 - `browser_import_workspace_metadata` records safe metadata from JSON or a
   `.code-workspace` file for the current MCP session.
-- `browser_switch_profile` restores a saved snapshot and navigates to the stored URL.
-- `browser_list_profiles` lists saved snapshots with Edge profile and workspace metadata.
-- `browser_delete_profile` removes a saved snapshot.
 - `browser_discover_profiles` lists real Microsoft Edge profiles on disk.
 
 ## Storage locations
@@ -101,12 +99,14 @@ Do not put passwords, tokens, customer names, or private ticket identifiers in t
 ## Example
 
 ```javascript
-await browser_save_profile({
+await browser_manage_session_states({
+  operation: "save",
   name: "power-platform-maker-signed-in",
   description: "Maker portal authenticated at environment picker"
 });
 
-await browser_switch_profile({
+await browser_manage_session_states({
+  operation: "restore",
   name: "power-platform-maker-signed-in"
 });
 ```

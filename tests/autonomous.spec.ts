@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 import { test, expect } from './fixtures.js';
+import fs from 'node:fs';
+import path from 'node:path';
 import { MemoryManager } from '../src/memory.js';
 
 test.describe('Memory System', () => {
@@ -31,13 +33,17 @@ test.describe('Memory System', () => {
     expect(hash1).toMatch(/^[a-f0-9]{16}$/);
   });
 
-  test('should store and retrieve states', async () => {
+  test('should store and retrieve states', async ({}, testInfo) => {
     const url = 'https://example.com';
     const title = 'Example Page';
     const domSnapshot = '<html><body><h1>Test</h1></body></html>';
     const links = ['https://example.com/page1', 'https://example.com/page2'];
 
-    const memory = new MemoryManager({ enabled: true, connector: 'local' });
+    const memory = new MemoryManager({
+      enabled: true,
+      connector: 'local',
+      storagePath: testInfo.outputPath('memory'),
+    });
     const stateHash = await memory.storeState(url, title, domSnapshot, undefined, links);
 
     expect(stateHash).toMatch(/^[a-f0-9]{16}$/);
@@ -73,7 +79,7 @@ test.describe('Autonomous Tools', () => {
     const { default: autonomousTools } = await import('../src/tools/autonomous.js');
 
     expect(autonomousTools).toBeDefined();
-    expect(autonomousTools).toHaveLength(2); // browserStartAutonomousCrawl, browserConfigureMemory
+    expect(autonomousTools).toHaveLength(2);
 
     const toolNames = autonomousTools.map(tool => tool.schema.name);
     expect(toolNames).toContain('browser_start_autonomous_crawl');
@@ -118,14 +124,93 @@ test.describe('Autonomous Tools', () => {
         maxPages: 2,
         timeoutMs: 30000,
         strategy: 'bfs',
-        generateReport: false,
+        generateReport: true,
         takeScreenshots: false,
         memoryEnabled: false,
+        waitForCompletion: true,
       },
     });
 
     expect(result).toContainTextContent('Autonomous crawling completed');
     expect(result).toContainTextContent('- Pages visited: 2');
     expect(result).toContainTextContent('- Strategy: bfs');
+    const text = result.content.find(item => item.type === 'text');
+    const reportPath = text?.type === 'text' ? /- Report: (.+)/.exec(text.text)?.[1] : undefined;
+    expect(reportPath).toBeTruthy();
+    const report = JSON.parse(await fs.promises.readFile(path.join(path.dirname(reportPath!), 'report.json'), 'utf8'));
+    expect(report.stats.pagesVisited).toBe(2);
+    expect(report.states).toHaveLength(2);
+    await fs.promises.rm(path.dirname(reportPath!), { recursive: true, force: true });
+  });
+
+  test('should expose terminal status through the start tool lifecycle', async ({ client, server }) => {
+    server.route('/', (_request, response) => {
+      setTimeout(() => {
+        response.writeHead(200, { 'Content-Type': 'text/html' });
+        response.end('<a href="/a">A</a><a href="/b">B</a>');
+      }, 3000);
+    });
+    server.setContent('/a', '<h1>A</h1>', 'text/html');
+    server.setContent('/b', '<h1>B</h1>', 'text/html');
+
+    const start = await client.callTool({
+      name: 'browser_start_autonomous_crawl',
+      arguments: {
+        startUrl: server.PREFIX,
+        maxPages: 3,
+        generateReport: false,
+        takeScreenshots: false,
+        memoryEnabled: false,
+        waitForCompletion: false,
+      },
+    });
+    expect(start).toContainTextContent('Autonomous crawl started:');
+    const text = start.content.find(item => item.type === 'text');
+    const sessionId = text?.type === 'text' ? /started: (crawl_[^\s]+)/.exec(text.text)?.[1] : undefined;
+    expect(sessionId).toBeTruthy();
+
+    const concurrent = await client.callTool({
+      name: 'browser_start_autonomous_crawl',
+      arguments: {
+        startUrl: `${server.PREFIX}second`,
+        generateReport: false,
+        waitForCompletion: false,
+      },
+    });
+    expect(concurrent).toContainTextContent('is still active');
+
+    const status = await client.callTool({
+      name: 'browser_start_autonomous_crawl',
+      arguments: { operation: 'finalize', sessionId },
+    });
+    expect(status).toContainTextContent(`Autonomous crawl finalize: ${sessionId}`);
+    expect(status).toContainTextContent('- Status: completed');
+    expect(status).toContainTextContent('- Pages visited: 3');
+
+    const cancelCompleted = await client.callTool({
+      name: 'browser_start_autonomous_crawl',
+      arguments: { operation: 'cancel', sessionId },
+    });
+    expect(cancelCompleted).toContainTextContent('- Status: completed');
+  });
+
+  test('should fail explicitly when remote memory is selected', async ({ client }) => {
+    await client.callTool({
+      name: 'browser_configure_memory',
+      arguments: {
+        enabled: true,
+        connector: 'darbot-memory-mcp',
+        endpoint: 'https://memory.example.test/mcp',
+      },
+    });
+
+    const result = await client.callTool({
+      name: 'browser_start_autonomous_crawl',
+      arguments: {
+        startUrl: 'https://example.test',
+        memoryEnabled: true,
+      },
+    });
+    expect(result).toContainTextContent('Darbot Memory MCP connector is not implemented');
   });
 });

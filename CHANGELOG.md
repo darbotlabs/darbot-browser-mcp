@@ -8,8 +8,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Added first-party read-only Edge Workspace discovery/import/open and MCP
+  resource list/read support.
+- Added a secured `darbot-browser-server` package entrypoint for shared
+  persistent Chromium launch contexts.
 - Added managed HTTP, endpoint, and VS Code Dev Tunnel controls to the local
   VS Code extension for Copilot Studio and Power Platform development.
+
+### Changed
+
+- Unified accessibility-reference and coordinate-based visual tools in one
+  64-tool registry with no mode branching.
+- Consolidated session-state, workflow, crawl-memory, autonomous crawl,
+  planner, guardrail, memory, and reporter behavior into canonical runtime
+  paths. Autonomous crawling now supports start, status, cancel, and finalize
+  lifecycle operations.
 
 ### Fixed
 

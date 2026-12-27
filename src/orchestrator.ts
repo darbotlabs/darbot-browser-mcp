@@ -17,6 +17,8 @@
  */
 
 import debug from 'debug';
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Page } from 'playwright-core';
 import { MemoryManager, type MemoryConfig } from './memory.js';
 import { BFSPlanner, type PlannerConfig, type CrawlAction, type PlannerObservation } from './planner.js';
@@ -55,7 +57,8 @@ export interface CrawlSession {
     errorsEncountered: number;
     reportPath?: string;
   };
-  status: 'running' | 'completed' | 'error' | 'cancelled';
+  status: 'starting' | 'running' | 'completed' | 'error' | 'cancelled';
+  finishReason?: string;
 }
 
 /**
@@ -72,6 +75,9 @@ export class CrawlOrchestrator {
   private session: CrawlSession;
   private isRunning: boolean = false;
   private shouldStop: boolean = false;
+  private completionPromise?: Promise<CrawlSession>;
+  private finalized = false;
+  private readonly recordedStates = new Map<string, string>();
 
   constructor(context: Context, config: OrchestratorConfig) {
     this.context = context;
@@ -108,6 +114,7 @@ export class CrawlOrchestrator {
     );
 
     this.guardrails = new GuardrailSystem({
+      ...(this.config.maxPages !== undefined && { maxPagesPerDomain: this.config.maxPages }),
       ...(this.config.maxDepth !== undefined && { maxDepth: this.config.maxDepth }),
       ...(this.config.timeoutMs !== undefined && { timeoutMs: this.config.timeoutMs }),
       ...(this.config.allowedDomains !== undefined && { allowedDomains: this.config.allowedDomains }),
@@ -123,7 +130,7 @@ export class CrawlOrchestrator {
         actionsPerformed: 0,
         errorsEncountered: 0
       },
-      status: 'running'
+      status: 'starting'
     };
 
     log('Initialized orchestrator with config:', this.config);
@@ -132,48 +139,54 @@ export class CrawlOrchestrator {
   /**
    * Start autonomous crawling session
    */
-  async startCrawling(): Promise<CrawlSession> {
-    if (this.isRunning)
-      throw new Error('Crawling session already running');
+  startCrawling(): Promise<CrawlSession> {
+    if (this.completionPromise)
+      return this.completionPromise;
+    this.completionPromise = this.runCrawling();
+    return this.completionPromise;
+  }
 
-
+  private async runCrawling(): Promise<CrawlSession> {
     this.isRunning = true;
-    this.shouldStop = false;
-
+    this.session.status = 'running';
+    this.session.startTime = Date.now();
     try {
       log('Starting autonomous crawling session:', this.session.sessionId);
-
-      // Initialize planner with start URL
       await this.planner.initialize(this.config.startUrl);
+      const startAction: CrawlAction = {
+        type: 'navigate',
+        url: this.config.startUrl,
+        reason: 'Navigate to the configured start URL',
+        priority: 1,
+      };
+      const validation = await this.guardrails.validateAction(startAction, this.getActionContext());
+      if (!validation.allowed)
+        throw new Error(`Start URL blocked: ${validation.reason}`);
+      if (!await this.navigateToUrl(this.config.startUrl))
+        throw new Error(`Unable to navigate to ${this.config.startUrl}`);
+      this.session.stats.actionsPerformed++;
+      this.guardrails.recordAction(startAction, this.config.startUrl);
 
-      // Navigate to start URL
-      await this.navigateToUrl(this.config.startUrl);
-
-      // Main crawling loop
       while (!this.shouldStop && this.isRunning) {
-        try {
-          const success = await this.performCrawlStep();
-          if (!success)
-            break;
-
-
-          // Small delay between actions
-          await this.sleep(1000);
-
-        } catch (error) {
-          log('Error in crawl step:', error);
-          this.reporter.addError(this.getCurrentUrl(), String(error));
+        if (!await this.performCrawlStep())
+          break;
+        await this.sleep(500);
+        if (Date.now() - this.session.startTime >= this.config.timeoutMs!) {
+          this.session.status = 'error';
+          this.session.finishReason = `Session timeout exceeded (${this.config.timeoutMs}ms)`;
+          this.reporter.addError(this.getCurrentUrl(), this.session.finishReason);
           this.session.stats.errorsEncountered++;
-
-          // Continue with next action after error
-          await this.sleep(2000);
+          break;
         }
       }
-
     } catch (error) {
-      log('Fatal error in crawling session:', error);
-      this.session.status = 'error';
-      this.reporter.addError(this.config.startUrl, String(error));
+      const message = error instanceof Error ? error.message : String(error);
+      log('Fatal error in crawling session:', message);
+      if (!this.shouldStop)
+        this.session.status = 'error';
+      this.session.finishReason = message;
+      this.reporter.addError(this.getCurrentUrl() || this.config.startUrl, message);
+      this.session.stats.errorsEncountered++;
     } finally {
       await this.finalizeCrawling();
     }
@@ -185,9 +198,16 @@ export class CrawlOrchestrator {
    * Stop the crawling session
    */
   async stopCrawling(): Promise<void> {
+    if (!['starting', 'running'].includes(this.session.status))
+      return;
     log('Stopping crawling session');
     this.shouldStop = true;
     this.session.status = 'cancelled';
+    this.session.finishReason = 'Cancelled by request';
+    if (this.completionPromise)
+      await this.completionPromise;
+    else
+      await this.finalizeCrawling();
   }
 
   /**
@@ -197,6 +217,7 @@ export class CrawlOrchestrator {
     try {
       // Get current page observation
       const observation = await this.getCurrentObservation();
+      await this.recordObservation(observation);
 
       // Plan next action
       const action = await this.planner.planNextAction(observation);
@@ -210,24 +231,23 @@ export class CrawlOrchestrator {
       if (!validation.allowed) {
         log('Action blocked by guardrails:', validation.reason);
         this.reporter.addError(observation.url, `Action blocked: ${validation.reason}`);
+        this.session.stats.errorsEncountered++;
+        this.session.status = 'error';
+        this.session.finishReason = `Action blocked: ${validation.reason}`;
         return false;
       }
 
-      // Execute action
-      const success = await this.executeAction(action);
-
-      if (success) {
-        this.session.stats.actionsPerformed++;
-        this.guardrails.recordAction(action, observation.url);
-      }
-
-      // Check if we should finish
       if (action.type === 'finish') {
         log('Crawling finished:', action.reason);
+        this.session.finishReason = action.reason;
         return false;
       }
 
-      return success;
+      if (!await this.executeAction(action))
+        throw new Error(`Failed to execute ${action.type} action${action.url ? ` for ${action.url}` : ''}`);
+      this.session.stats.actionsPerformed++;
+      this.guardrails.recordAction(action, observation.url);
+      return true;
 
     } catch (error) {
       log('Error in crawl step:', error);
@@ -264,7 +284,10 @@ export class CrawlOrchestrator {
       url,
       title,
       domSnapshot,
-      links,
+      links: links.map(link => ({
+        ...link,
+        href: this.normalizeUrl(link.href, url),
+      })),
       clickableElements
     };
   }
@@ -385,39 +408,9 @@ export class CrawlOrchestrator {
         timeout: 30000
       });
 
-      this.session.stats.pagesVisited++;
-
-      // Take screenshot if enabled
-      if (this.config.takeScreenshots)
-        await this.takeScreenshot();
-
-
-      // Store state in memory
-      const observation = await this.getCurrentObservation();
-      if (this.memory.enabled) {
-        await this.memory.storeState(
-            url,
-            observation.title,
-            observation.domSnapshot,
-            undefined, // Screenshot handled separately
-            observation.links.map(link => link.href)
-        );
-      }
-
-      // Add to report
-      this.reporter.addState({
-        url,
-        title: observation.title,
-        stateHash: this.memory.constructor.name + Date.now().toString(),
-        timestamp: Date.now(),
-        links: observation.links.map(link => link.href),
-        visited: true
-      });
-
       return true;
     } catch (error) {
       log('Navigation error:', error);
-      this.reporter.addError(url, String(error));
       return false;
     }
   }
@@ -459,43 +452,6 @@ export class CrawlOrchestrator {
       return true;
     } catch (error) {
       log('Type error:', error);
-      return false;
-    }
-  }
-
-  /**
-   * Take a screenshot
-   */
-  private async takeScreenshot(): Promise<boolean> {
-    try {
-      const tab = this.context.currentTabOrDie();
-      if (!tab)
-        return false;
-
-
-      const screenshot = await tab.page.screenshot({
-        type: 'png',
-        fullPage: false
-      });
-
-      // Store screenshot in memory system
-      const url = tab.page.url();
-      const title = await tab.page.title().catch(() => 'Untitled');
-      const observation = await this.getCurrentObservation();
-
-      if (this.memory.enabled) {
-        await this.memory.storeState(
-            url,
-            title,
-            observation.domSnapshot,
-            screenshot,
-            observation.links.map(link => link.href)
-        );
-      }
-
-      return true;
-    } catch (error) {
-      log('Screenshot error:', error);
       return false;
     }
   }
@@ -545,6 +501,9 @@ export class CrawlOrchestrator {
    * Finalize crawling session
    */
   private async finalizeCrawling(): Promise<void> {
+    if (this.finalized)
+      return;
+    this.finalized = true;
     this.isRunning = false;
     this.session.endTime = Date.now();
 
@@ -560,6 +519,10 @@ export class CrawlOrchestrator {
         log('Generated report:', reportPath);
       } catch (error) {
         log('Error generating report:', error);
+        this.reporter.addError(this.config.startUrl, `Report generation failed: ${String(error)}`);
+        this.session.stats.errorsEncountered++;
+        this.session.status = 'error';
+        this.session.finishReason = `Report generation failed: ${String(error)}`;
       }
     }
 
@@ -586,7 +549,7 @@ export class CrawlOrchestrator {
    * Get current session status
    */
   getSession(): CrawlSession {
-    return { ...this.session };
+    return { ...this.session, stats: { ...this.session.stats } };
   }
 
   /**
@@ -598,8 +561,65 @@ export class CrawlOrchestrator {
       planner: this.planner.getStats(),
       guardrails: this.guardrails.getStats(),
       memory: {
-        enabled: this.memory.enabled
+        enabled: this.memory.enabled,
+        config: this.memory.getConfig(),
       }
     };
+  }
+
+  private normalizeUrl(href: string, baseUrl: string): string {
+    try {
+      const url = new URL(href, baseUrl);
+      url.hash = '';
+      return url.href;
+    } catch {
+      return href;
+    }
+  }
+
+  private async recordObservation(observation: PlannerObservation): Promise<void> {
+    const stateHash = MemoryManager.stateHash(observation.domSnapshot);
+    if (this.recordedStates.get(observation.url) === stateHash)
+      return;
+
+    let screenshot: Buffer | undefined;
+    if (this.config.takeScreenshots) {
+      screenshot = await this.context.currentTabOrDie().page.screenshot({
+        type: 'png',
+        fullPage: false,
+      });
+    }
+
+    let screenshotPath: string | undefined;
+    if (this.memory.enabled) {
+      await this.memory.storeState(
+          observation.url,
+          observation.title,
+          observation.domSnapshot,
+          screenshot,
+          observation.links.map(link => link.href)
+      );
+      if (screenshot)
+        screenshotPath = path.join(process.cwd(), '.darbot', 'screenshots', `${stateHash}.png`);
+    } else if (screenshot) {
+      const screenshotDir = path.join(process.cwd(), '.darbot', 'screenshots');
+      await fs.promises.mkdir(screenshotDir, { recursive: true });
+      screenshotPath = path.join(screenshotDir, `${stateHash}.png`);
+      await fs.promises.writeFile(screenshotPath, screenshot);
+    }
+
+    const stats = this.planner.getStats();
+    this.reporter.addState({
+      url: observation.url,
+      title: observation.title,
+      stateHash,
+      timestamp: Date.now(),
+      ...(screenshotPath !== undefined && { screenshot: screenshotPath }),
+      links: observation.links.map(link => link.href),
+      visited: true,
+      depth: this.planner.getDepth(observation.url) ?? stats.currentDepth,
+    });
+    this.recordedStates.set(observation.url, stateHash);
+    this.session.stats.pagesVisited = this.recordedStates.size;
   }
 }

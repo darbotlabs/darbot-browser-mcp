@@ -812,6 +812,46 @@ export const browserDeleteProfile = defineTool({
   },
 });
 
+const sessionStateManagementSchema = z.object({
+  operation: z.enum(['save', 'restore', 'list', 'delete']),
+  name: profileNameSchema.optional(),
+  description: z.string().optional(),
+}).superRefine((params, ctx) => {
+  if (params.operation !== 'list' && params.name === undefined) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['name'],
+      message: 'name is required for save, restore, and delete',
+    });
+  }
+});
+
+export const browserManageSessionStates = defineTool({
+  capability: 'core',
+  schema: {
+    name: 'browser_manage_session_states',
+    title: 'Manage saved session states',
+    description: 'Save, restore, list, or delete named Darbot session-state snapshots. These operations manage detached browser state, not real Edge profiles.',
+    inputSchema: sessionStateManagementSchema,
+    type: 'destructive',
+  },
+  handle: async (context, params) => {
+    switch (params.operation) {
+      case 'save':
+        return browserSaveProfile.handle(context, {
+          name: params.name!,
+          ...(params.description !== undefined && { description: params.description }),
+        });
+      case 'restore':
+        return browserSwitchProfile.handle(context, { name: params.name! });
+      case 'list':
+        return browserListProfiles.handle(context, {});
+      case 'delete':
+        return browserDeleteProfile.handle(context, { name: params.name! });
+    }
+  },
+});
+
 /**
  * Discover real Microsoft Edge browser profiles by reading the per-platform
  * `User Data` directory. Falls back to enumerating folder names when the

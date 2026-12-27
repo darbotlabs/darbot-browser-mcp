@@ -57,6 +57,7 @@ export class BFSPlanner {
   private readonly visited: Set<string>;
   /** Depth at which each URL was first seen (queue or visit). */
   private readonly depthByUrl: Map<string, number> = new Map();
+  private readonly attemptedClicks = new Set<string>();
   private currentDepth: number = 0;
   private pagesVisited: number = 0;
 
@@ -88,9 +89,12 @@ export class BFSPlanner {
         };
       }
 
-      // Mark current URL as visited
-      this.visited.add(observation.url);
-      this.pagesVisited++;
+      // Count a page only when a URL is observed for the first time. DOM
+      // changes after a click are still processed without inflating the crawl.
+      if (!this.visited.has(observation.url)) {
+        this.visited.add(observation.url);
+        this.pagesVisited++;
+      }
 
       // Store current state in memory
       if (this.memory.enabled) {
@@ -120,6 +124,7 @@ export class BFSPlanner {
       // If no more URLs to visit, check for clickable elements on current page
       const clickTarget = this.findBestClickTarget(observation);
       if (clickTarget) {
+        this.attemptedClicks.add(this.clickKey(observation, clickTarget.selector));
         return {
           type: 'click',
           target: clickTarget.selector,
@@ -149,8 +154,15 @@ export class BFSPlanner {
    * Initialize the planner with a starting URL
    */
   async initialize(startUrl: string): Promise<void> {
-    this.visitQueue.push({ url: startUrl, depth: 0 });
-    this.depthByUrl.set(startUrl, 0);
+    const normalized = this.normalizeUrl(startUrl, startUrl);
+    this.visitQueue.length = 0;
+    this.visited.clear();
+    this.depthByUrl.clear();
+    this.attemptedClicks.clear();
+    this.pagesVisited = 0;
+    this.currentDepth = 0;
+    this.visitQueue.push({ url: normalized, depth: 0 });
+    this.depthByUrl.set(normalized, 0);
     log('Initialized planner (%s) with start URL: %s', this.config.strategy, startUrl);
   }
 
@@ -191,7 +203,7 @@ export class BFSPlanner {
       if (strategy === 'dfs') {
         if (a.depth !== b.depth)
           return b.depth - a.depth;
-        return this.calculatePriority(b.url) - this.calculatePriority(a.url);
+        return this.calculatePriority(b.url) - this.calculatePriority(a.url) || a.url.localeCompare(b.url);
       }
       if (strategy === 'focused') {
         const scoreDiff = this.calculateGoalScore(b.url) - this.calculateGoalScore(a.url);
@@ -199,12 +211,12 @@ export class BFSPlanner {
           return scoreDiff;
         if (a.depth !== b.depth)
           return a.depth - b.depth;
-        return this.calculatePriority(b.url) - this.calculatePriority(a.url);
+        return this.calculatePriority(b.url) - this.calculatePriority(a.url) || a.url.localeCompare(b.url);
       }
       // bfs (default)
       if (a.depth !== b.depth)
         return a.depth - b.depth;
-      return this.calculatePriority(b.url) - this.calculatePriority(a.url);
+      return this.calculatePriority(b.url) - this.calculatePriority(a.url) || a.url.localeCompare(b.url);
     });
   }
 
@@ -248,7 +260,12 @@ export class BFSPlanner {
   private findBestClickTarget(observation: PlannerObservation): { selector: string; text: string } | null {
     const clickableElements = observation.clickableElements
         .filter(el => this.isInterestingElement(el))
-        .sort((a, b) => this.calculateElementPriority(b) - this.calculateElementPriority(a));
+        .filter(el => !this.attemptedClicks.has(this.clickKey(observation, el.selector)))
+        .sort((a, b) =>
+          this.calculateElementPriority(b) - this.calculateElementPriority(a) ||
+          a.selector.localeCompare(b.selector) ||
+          a.text.localeCompare(b.text)
+        );
 
     const best = clickableElements[0];
     return best ? { selector: best.selector, text: best.text } : null;
@@ -405,10 +422,16 @@ export class BFSPlanner {
    */
   private normalizeUrl(href: string, baseUrl: string): string {
     try {
-      return new URL(href, baseUrl).href;
+      const url = new URL(href, baseUrl);
+      url.hash = '';
+      return url.href;
     } catch {
       return href;
     }
+  }
+
+  private clickKey(observation: PlannerObservation, selector: string): string {
+    return `${observation.url}\0${MemoryManager.stateHash(observation.domSnapshot)}\0${selector}`;
   }
 
   /**
@@ -438,5 +461,9 @@ export class BFSPlanner {
       maxDepth: this.config.maxDepth,
       maxPages: this.config.maxPages
     };
+  }
+
+  getDepth(url: string): number | undefined {
+    return this.depthByUrl.get(url);
   }
 }

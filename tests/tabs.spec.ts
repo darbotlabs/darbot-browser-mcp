@@ -100,6 +100,21 @@ test('close tab', async ({ client }) => {
   expect(result).toHaveTextContent(/- Page Title: Tab one/);
 });
 
+test('can recreate a tab after closing the last tab', async ({ client, server }) => {
+  await client.callTool({
+    name: 'browser_tab_close',
+  });
+
+  const result = await client.callTool({
+    name: 'browser_navigate',
+    arguments: { url: server.HELLO_WORLD },
+  });
+
+  expect(result).toContainTextContent('Hello, world!');
+  expect(await client.callTool({ name: 'browser_tab_list' }))
+      .toHaveTextContent(/### Open tabs\n- 1: \(current\) \[Title\]/);
+});
+
 test('reuse first tab when navigating', async ({ startClient, cdpServer, server, mcpBrowser, mcpHeadless }) => {
   // Known Playwright limitation: headless Edge fails with "Browser.getWindowForTarget" CDP error
   test.skip(mcpBrowser === 'msedge' && mcpHeadless, 'Headless Edge does not support launchPersistentContext with CDP');
