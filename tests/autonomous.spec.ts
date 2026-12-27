@@ -33,13 +33,17 @@ test.describe('Memory System', () => {
     expect(hash1).toMatch(/^[a-f0-9]{16}$/);
   });
 
-  test('should store and retrieve states', async () => {
+  test('should store and retrieve states', async ({}, testInfo) => {
     const url = 'https://example.com';
     const title = 'Example Page';
     const domSnapshot = '<html><body><h1>Test</h1></body></html>';
     const links = ['https://example.com/page1', 'https://example.com/page2'];
 
-    const memory = new MemoryManager({ enabled: true, connector: 'local' });
+    const memory = new MemoryManager({
+      enabled: true,
+      connector: 'local',
+      storagePath: testInfo.outputPath('memory'),
+    });
     const stateHash = await memory.storeState(url, title, domSnapshot, undefined, links);
 
     expect(stateHash).toMatch(/^[a-f0-9]{16}$/);
