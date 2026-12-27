@@ -198,6 +198,8 @@ export class CrawlOrchestrator {
    * Stop the crawling session
    */
   async stopCrawling(): Promise<void> {
+    if (!['starting', 'running'].includes(this.session.status))
+      return;
     log('Stopping crawling session');
     this.shouldStop = true;
     this.session.status = 'cancelled';

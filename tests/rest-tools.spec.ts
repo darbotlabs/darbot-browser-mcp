@@ -85,6 +85,16 @@ test.describe('REST tool adapter', () => {
         type: 'readOnly',
       },
     } as Tool;
+    const memoryTool = {
+      capability: 'core',
+      schema: {
+        name: 'browser_memory_manage',
+        title: 'Manage memory',
+        description: 'Manage crawl memory.',
+        inputSchema: z.object({ operation: z.enum(['list', 'clear']) }),
+        type: 'destructive',
+      },
+    } as Tool;
 
     const fakeServer = {
       config: {
@@ -97,7 +107,7 @@ test.describe('REST tool adapter', () => {
         let calls = 0;
         const connection = {
           context: {
-            tools: [echoTool],
+            tools: [echoTool, memoryTool],
             run: async (tool: Tool, params: Record<string, unknown>) => {
               const parsed = tool.schema.inputSchema.parse(params);
               calls++;
@@ -143,8 +153,8 @@ test.describe('REST tool adapter', () => {
     });
     expect(listResponse.status).toBe(200);
     const list = listResponse.body as { count: number; tools: Array<{ name: string }> };
-    expect(list.count).toBe(1);
-    expect(list.tools.map(tool => tool.name)).toEqual(['browser_echo']);
+    expect(list.count).toBe(2);
+    expect(list.tools.map(tool => tool.name)).toEqual(['browser_echo', 'browser_memory_manage']);
 
     const firstResponse = await request(`${baseUrl}/api/v1/tools/browser_echo`, {
       method: 'POST',
@@ -204,6 +214,20 @@ test.describe('REST tool adapter', () => {
     });
     const beta = betaResponse.body as { content: Array<{ text: string }> };
     expect(beta.content[0]?.text).toContain('beta:1:api-key:');
+
+    const aliasResponse = await request(`${baseUrl}/api/v1/tools/browser_memory_list`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-Key': 'alpha-key',
+        'X-Darbot-Session-Id': String(sessionId),
+      },
+      body: JSON.stringify({}),
+    });
+    expect(aliasResponse.status).toBe(200);
+    expect(aliasResponse.body).toMatchObject({
+      metadata: { tool: 'browser_memory_manage' },
+    });
   });
 
   test('rejects unknown REST session identifiers', async () => {

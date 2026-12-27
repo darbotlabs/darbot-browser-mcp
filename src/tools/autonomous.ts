@@ -90,6 +90,10 @@ export const browserStartAutonomousCrawl = defineTool({
     if (params.operation === 'start') {
       if (!params.startUrl)
         throw new Error('startUrl is required when operation is "start"');
+      const active = Array.from(sessions.values()).find(entry =>
+        ['starting', 'running'].includes(entry.orchestrator.getSession().status));
+      if (active)
+        throw new Error(`Autonomous crawl ${active.orchestrator.getSession().sessionId} is still active; cancel or finalize it first`);
       const memoryConfig = memoryConfigs.get(context) ?? { ...defaultMemoryConfig };
       const config: OrchestratorConfig = {
         startUrl: params.startUrl,

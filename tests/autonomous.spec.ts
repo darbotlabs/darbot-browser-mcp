@@ -144,13 +144,20 @@ test.describe('Autonomous Tools', () => {
   });
 
   test('should expose terminal status through the start tool lifecycle', async ({ client, server }) => {
-    server.setContent('/', '<h1>Done</h1>', 'text/html');
+    server.route('/', (_request, response) => {
+      setTimeout(() => {
+        response.writeHead(200, { 'Content-Type': 'text/html' });
+        response.end('<a href="/a">A</a><a href="/b">B</a>');
+      }, 3000);
+    });
+    server.setContent('/a', '<h1>A</h1>', 'text/html');
+    server.setContent('/b', '<h1>B</h1>', 'text/html');
 
     const start = await client.callTool({
       name: 'browser_start_autonomous_crawl',
       arguments: {
         startUrl: server.PREFIX,
-        maxPages: 1,
+        maxPages: 3,
         generateReport: false,
         takeScreenshots: false,
         memoryEnabled: false,
@@ -162,13 +169,29 @@ test.describe('Autonomous Tools', () => {
     const sessionId = text?.type === 'text' ? /started: (crawl_[^\s]+)/.exec(text.text)?.[1] : undefined;
     expect(sessionId).toBeTruthy();
 
+    const concurrent = await client.callTool({
+      name: 'browser_start_autonomous_crawl',
+      arguments: {
+        startUrl: `${server.PREFIX}second`,
+        generateReport: false,
+        waitForCompletion: false,
+      },
+    });
+    expect(concurrent).toContainTextContent('is still active');
+
     const status = await client.callTool({
       name: 'browser_start_autonomous_crawl',
       arguments: { operation: 'finalize', sessionId },
     });
     expect(status).toContainTextContent(`Autonomous crawl finalize: ${sessionId}`);
     expect(status).toContainTextContent('- Status: completed');
-    expect(status).toContainTextContent('- Pages visited: 1');
+    expect(status).toContainTextContent('- Pages visited: 3');
+
+    const cancelCompleted = await client.callTool({
+      name: 'browser_start_autonomous_crawl',
+      arguments: { operation: 'cancel', sessionId },
+    });
+    expect(cancelCompleted).toContainTextContent('- Status: completed');
   });
 
   test('should fail explicitly when remote memory is selected', async ({ client }) => {

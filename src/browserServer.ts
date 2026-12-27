@@ -114,6 +114,7 @@ export class BrowserServer {
     });
     this._server.routePath('/json/launch', async (req, res) => {
       try {
+        this._assertNotClosing();
         requireMethod(req, 'POST');
         this._authorize(req);
         requireJsonContentType(req);
@@ -158,6 +159,9 @@ export class BrowserServer {
     this._closing = (async () => {
       const entries = this._entries;
       this._entries = [];
+      await Promise.allSettled([...this._launches.values()]);
+      entries.push(...this._entries);
+      this._entries = [];
       await Promise.allSettled(entries.map(entry => entry.browser?.close()));
       await this._server.stop();
     })();
@@ -176,6 +180,11 @@ export class BrowserServer {
     if (typeof header !== 'string' || !header.startsWith(prefix) ||
         !safeTokenEqual(header.slice(prefix.length), this._token))
       throw new ApiError({ status: 401, code: 'UNAUTHORIZED', message: 'A valid authorization credential is required' });
+  }
+
+  private _assertNotClosing(): void {
+    if (this._closing)
+      throw new ApiError({ status: 503, code: 'SERVER_CLOSING', message: 'Browser server is closing' });
   }
 
   private async _validateProfilePath(userDataDir: string): Promise<void> {

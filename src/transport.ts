@@ -34,6 +34,7 @@ import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { createUnifiedAuthenticator } from './auth/index.js';
 import { createMcpOAuthProvider, getOAuthConfig, isOAuthConfigured } from './auth/mcpOAuthProvider.js';
 import { createHealthCheckService, type HealthCheckService } from './health.js';
+import { resolveToolInvocation } from './toolAliases.js';
 
 export async function startStdioTransport(server: Server) {
   await server.createConnection(new StdioServerTransport());
@@ -454,7 +455,8 @@ export function startHttpTransport(httpServer: http.Server, mcpServer: Server, a
     if (!session)
       return;
 
-    const tool = session.connection.context.tools.find(candidate => candidate.schema.name === req.params.toolName);
+    const invocation = resolveToolInvocation(req.params.toolName, req.body ?? {});
+    const tool = session.connection.context.tools.find(candidate => candidate.schema.name === invocation.name);
     if (!tool) {
       res.status(404).json({
         error: 'tool_not_found',
@@ -464,7 +466,7 @@ export function startHttpTransport(httpServer: http.Server, mcpServer: Server, a
     }
 
     try {
-      const result = await session.connection.context.run(tool, req.body ?? {});
+      const result = await session.connection.context.run(tool, invocation.args);
       res.status(200).json({
         ...result,
         metadata: {
