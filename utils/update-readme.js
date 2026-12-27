@@ -30,7 +30,7 @@ import navigateTools from '../lib/tools/navigate.js';
 import networkTools from '../lib/tools/network.js';
 import pdfTools from '../lib/tools/pdf.js';
 import * as profilesTools from '../lib/tools/profiles.js';
-import snapshotTools from '../lib/tools/snapshot.js';
+import accessibilitySnapshotTools from '../lib/tools/snapshot.js';
 import tabsTools from '../lib/tools/tabs.js';
 import screenshotTools from '../lib/tools/screenshot.js';
 import testTools from '../lib/tools/testing.js';
@@ -47,7 +47,7 @@ try {
 
 const categories = {
   'Interactions': [
-    ...snapshotTools,
+    ...accessibilitySnapshotTools,
     ...keyboardTools(true),
     ...waitTools(true),
     ...filesTools(true),

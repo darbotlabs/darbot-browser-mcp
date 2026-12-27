@@ -137,6 +137,11 @@ export class CrawlReporter {
 
     let reportPath = '';
 
+    if (this.config.includeScreenshots) {
+      await this.copyScreenshots(reportDir);
+      this.updateStats();
+    }
+
     // Generate JSON report
     if (this.config.generateJSON) {
       const jsonPath = path.join(reportDir, 'report.json');
@@ -153,11 +158,6 @@ export class CrawlReporter {
       log('Generated HTML report:', reportPath);
     }
 
-    // Copy screenshots to report directory if enabled
-    if (this.config.includeScreenshots)
-      await this.copyScreenshots(reportDir);
-
-
     return reportPath;
   }
 
@@ -171,8 +171,9 @@ export class CrawlReporter {
       sum + new Set(state.links).size, 0);
     stats.maxDepth = this.report.states.reduce((max, state) =>
       Math.max(max, state.depth ?? 0), 0);
-    stats.screenshots = this.report.states.filter(s =>
-      s.screenshot && fs.existsSync(s.screenshot)).length;
+    stats.screenshots = this.config.includeScreenshots
+      ? this.report.states.filter(s => s.screenshot && fs.existsSync(s.screenshot)).length
+      : 0;
   }
 
   /**
@@ -490,7 +491,9 @@ export class CrawlReporter {
    * Generate screenshot gallery HTML
    */
   private generateScreenshotGallery(): string {
-    const statesWithScreenshots = this.report.states.filter(s => s.screenshot);
+    if (!this.config.includeScreenshots)
+      return '<p>Screenshots were disabled for this crawl.</p>';
+    const statesWithScreenshots = this.report.states.filter(s => s.screenshot && fs.existsSync(s.screenshot));
 
     if (statesWithScreenshots.length === 0)
       return '<p>No screenshots available.</p>';
@@ -532,6 +535,8 @@ export class CrawlReporter {
           await fs.promises.copyFile(state.screenshot, destPath);
         } catch (error) {
           log('Failed to copy screenshot:', error);
+          this.addError(state.url, `Failed to copy screenshot: ${String(error)}`);
+          delete state.screenshot;
         }
       }
     }

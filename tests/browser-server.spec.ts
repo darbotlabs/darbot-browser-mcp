@@ -24,10 +24,12 @@ import type { ChildProcess } from 'child_process';
 
 const __filename = url.fileURLToPath(import.meta.url);
 
-const test = baseTest.extend<{ agentEndpoint: (options?: { args?: string[], env?: NodeJS.ProcessEnv }) => Promise<{ url: URL, stdout: () => string }> }>({
+type ServerEnvironment = Record<string, string | undefined>;
+
+const test = baseTest.extend<{ agentEndpoint: (options?: { args?: string[], env?: ServerEnvironment }) => Promise<{ url: URL, stdout: () => string }> }>({
   agentEndpoint: async ({}, use) => {
     let cp: ChildProcess | undefined;
-    await use(async (options?: { args?: string[], env?: NodeJS.ProcessEnv }) => {
+    await use(async (options?: { args?: string[], env?: ServerEnvironment }) => {
       if (cp)
         throw new Error('Process already running');
 

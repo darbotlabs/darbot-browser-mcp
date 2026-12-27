@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 import { test, expect } from './fixtures.js';
+import fs from 'node:fs';
+import path from 'node:path';
 import { MemoryManager } from '../src/memory.js';
 
 test.describe('Memory System', () => {
@@ -118,7 +120,7 @@ test.describe('Autonomous Tools', () => {
         maxPages: 2,
         timeoutMs: 30000,
         strategy: 'bfs',
-        generateReport: false,
+        generateReport: true,
         takeScreenshots: false,
         memoryEnabled: false,
         waitForCompletion: true,
@@ -128,6 +130,13 @@ test.describe('Autonomous Tools', () => {
     expect(result).toContainTextContent('Autonomous crawling completed');
     expect(result).toContainTextContent('- Pages visited: 2');
     expect(result).toContainTextContent('- Strategy: bfs');
+    const text = result.content.find(item => item.type === 'text');
+    const reportPath = text?.type === 'text' ? /- Report: (.+)/.exec(text.text)?.[1] : undefined;
+    expect(reportPath).toBeTruthy();
+    const report = JSON.parse(await fs.promises.readFile(path.join(path.dirname(reportPath!), 'report.json'), 'utf8'));
+    expect(report.stats.pagesVisited).toBe(2);
+    expect(report.states).toHaveLength(2);
+    await fs.promises.rm(path.dirname(reportPath!), { recursive: true, force: true });
   });
 
   test('should expose terminal status through the start tool lifecycle', async ({ client, server }) => {

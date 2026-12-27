@@ -20,7 +20,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -418,8 +417,9 @@ async function runCli(): Promise<void> {
 }
 
 const currentFile = fileURLToPath(import.meta.url);
-if (process.argv[1] && path.resolve(process.argv[1]) === currentFile)
+if (process.argv[1] && path.resolve(process.argv[1]) === currentFile) {
   await runCli().catch(error => {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   });
+}

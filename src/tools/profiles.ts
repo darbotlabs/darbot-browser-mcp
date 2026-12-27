@@ -812,24 +812,19 @@ export const browserDeleteProfile = defineTool({
   },
 });
 
-const sessionStateManagementSchema = z.discriminatedUnion('operation', [
-  z.object({
-    operation: z.literal('save'),
-    name: profileNameSchema,
-    description: z.string().optional(),
-  }),
-  z.object({
-    operation: z.literal('restore'),
-    name: profileNameSchema,
-  }),
-  z.object({
-    operation: z.literal('list'),
-  }),
-  z.object({
-    operation: z.literal('delete'),
-    name: profileNameSchema,
-  }),
-]);
+const sessionStateManagementSchema = z.object({
+  operation: z.enum(['save', 'restore', 'list', 'delete']),
+  name: profileNameSchema.optional(),
+  description: z.string().optional(),
+}).superRefine((params, ctx) => {
+  if (params.operation !== 'list' && params.name === undefined) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['name'],
+      message: 'name is required for save, restore, and delete',
+    });
+  }
+});
 
 export const browserManageSessionStates = defineTool({
   capability: 'core',
@@ -844,15 +839,15 @@ export const browserManageSessionStates = defineTool({
     switch (params.operation) {
       case 'save':
         return browserSaveProfile.handle(context, {
-          name: params.name,
+          name: params.name!,
           ...(params.description !== undefined && { description: params.description }),
         });
       case 'restore':
-        return browserSwitchProfile.handle(context, { name: params.name });
+        return browserSwitchProfile.handle(context, { name: params.name! });
       case 'list':
         return browserListProfiles.handle(context, {});
       case 'delete':
-        return browserDeleteProfile.handle(context, { name: params.name });
+        return browserDeleteProfile.handle(context, { name: params.name! });
     }
   },
 });
