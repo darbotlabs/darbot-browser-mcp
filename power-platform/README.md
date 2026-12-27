@@ -79,7 +79,7 @@ response header and send it on later calls to select that session explicitly.
 
 ## Tool coverage
 
-The **v2.1.4** connector includes individual operations for the registration-truth **68**-tool Darbot Browser MCP registry plus generic list/execute operations.
+The **v2.1.4** connector includes individual operations for the registration-truth **64**-tool Darbot Browser MCP registry plus generic list/execute operations.
 
 ## Troubleshooting
 

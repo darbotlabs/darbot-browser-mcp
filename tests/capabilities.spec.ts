@@ -15,17 +15,17 @@
  */
 
 import { test, expect } from './fixtures.js';
-import { allTools, visionOnlyTools } from '../src/tools.js';
+import { allTools, visualTools } from '../src/tools.js';
 
 function toolNames(tools: typeof allTools): string[] {
   return [...new Set(tools.map(tool => tool.schema.name))].sort();
 }
 
 const expectedTools = toolNames(allTools);
-const expectedVisionOnlyTools = toolNames(visionOnlyTools);
+const expectedVisualTools = toolNames(visualTools);
 
 test.describe('capabilities', () => {
-  test('it should expose the full tool list including vision tools', async ({ client }) => {
+  test('it should expose the full native tool list', async ({ client }) => {
     const { tools } = await client.listTools();
 
     expect(tools.map(tool => tool.name).sort()).toEqual(expectedTools);
@@ -34,7 +34,7 @@ test.describe('capabilities', () => {
     expect(expectedTools).toContain('browser_export_session_state');
     expect(expectedTools).toContain('browser_import_session_state');
     expect(expectedTools).toContain('browser_import_workspace_metadata');
-    for (const name of expectedVisionOnlyTools)
+    for (const name of expectedVisualTools)
       expect(tools.map(tool => tool.name)).toContain(name);
   });
 
@@ -52,10 +52,20 @@ test.describe('capabilities', () => {
     expect(names).toContain('browser_click');
   });
 
-  test('the native screen tool client includes the complete tool surface', async ({ visionClient }) => {
-    const { tools } = await visionClient.listTools();
+  test('MCP resources are advertised and readable', async ({ client }) => {
+    const { resources } = await client.listResources();
+    const edgeIndex = resources.find(resource => resource.uri === 'edge://workspaces');
+    expect(edgeIndex).toBeTruthy();
 
-    expect(tools.map(tool => tool.name).sort()).toEqual(expectedTools);
+    const resource = await client.readResource({ uri: 'edge://workspaces' });
+    expect(resource.contents[0]).toMatchObject({
+      uri: 'edge://workspaces',
+      mimeType: 'application/json',
+    });
+    expect(JSON.parse(resource.contents[0].text as string)).toMatchObject({
+      workspaces: expect.any(Array),
+      warnings: expect.any(Array),
+    });
   });
 
   test('it should hide non-core tools when core capabilities are requested', async ({ startClient }) => {

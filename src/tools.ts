@@ -29,7 +29,7 @@ import snapshot from './tools/snapshot.js';
 import tabs from './tools/tabs.js';
 import screenshot from './tools/screenshot.js';
 import testing from './tools/testing.js';
-import vision from './tools/vision.js';
+import visual from './tools/visual.js';
 import wait from './tools/wait.js';
 import aiNative from './tools/ai-native.js';
 import autonomous from './tools/autonomous.js';
@@ -39,10 +39,11 @@ import emulation from './tools/emulation.js';
 import diagnostics from './tools/diagnostics.js';
 import storage from './tools/storage.js';
 import workflowManagement from './tools/workflow-management.js';
+import workspaces from './tools/workspaces.js';
 
 import type { Tool } from './tools/tool.js';
 
-export const snapshotTools: Tool<any>[] = [
+export const accessibilityTools: Tool<any>[] = [
   ...common(true),
   ...console,
   ...dialogs(true),
@@ -53,10 +54,7 @@ export const snapshotTools: Tool<any>[] = [
   ...navigate(true),
   ...network,
   ...pdf,
-  profiles.browserSaveProfile,
-  profiles.browserSwitchProfile,
-  profiles.browserListProfiles,
-  profiles.browserDeleteProfile,
+  profiles.browserManageSessionStates,
   profiles.browserExportSessionState,
   profiles.browserImportSessionState,
   profiles.browserImportWorkspaceMetadata,
@@ -74,57 +72,26 @@ export const snapshotTools: Tool<any>[] = [
   ...diagnostics,
   ...storage,
   ...workflowManagement,
-];
-
-export const visionTools: Tool<any>[] = [
-  ...common(false),
-  ...console,
-  ...dialogs(false),
-  ...evaluate,
-  ...files(false),
-  ...install,
-  ...keyboard(false),
-  ...navigate(false),
-  ...network,
-  ...pdf,
-  profiles.browserSaveProfile,
-  profiles.browserSwitchProfile,
-  profiles.browserListProfiles,
-  profiles.browserDeleteProfile,
-  profiles.browserExportSessionState,
-  profiles.browserImportSessionState,
-  profiles.browserImportWorkspaceMetadata,
-  profiles.browserDiscoverProfiles,
-  ...tabs(false),
-  ...testing,
-  ...vision,
-  ...wait(false),
-  ...aiNative,
-  ...autonomous,
-  ...scroll(false),
-  ...clock(false),
-  ...emulation(false),
-  ...diagnostics,
-  ...storage,
-  ...workflowManagement,
+  ...workspaces,
 ];
 
 /**
- * Coordinate-based vision tools (`browser_screen_*`).
+ * Coordinate-based visual tools (`browser_screen_*`).
  *
  * These drive the mouse/keyboard by viewport coordinates instead of accessibility
  * refs, so they carry no dependency on the aria snapshot pipeline and can be served
  * alongside the snapshot tools rather than replacing them.
  */
-export const visionOnlyTools: Tool<any>[] = [...vision];
+export const visualTools: Tool<any>[] = [...visual];
 
-function dedupeByName(tools: Tool<any>[]): Tool<any>[] {
-  const byName = new Map<string, Tool<any>>();
+function ensureUniqueTools(tools: Tool<any>[]): Tool<any>[] {
+  const seen = new Set<string>();
   for (const tool of tools) {
-    if (!byName.has(tool.schema.name))
-      byName.set(tool.schema.name, tool);
+    if (seen.has(tool.schema.name))
+      throw new Error(`Duplicate tool name registered: ${tool.schema.name}`);
+    seen.add(tool.schema.name);
   }
-  return [...byName.values()];
+  return tools;
 }
 
 /**
@@ -134,7 +101,7 @@ function dedupeByName(tools: Tool<any>[]): Tool<any>[] {
  * remain reachable in a single session without any mode flag.
  * All five screen tools carry capability 'core' and are always available.
  */
-export const allTools: Tool<any>[] = dedupeByName([
-  ...snapshotTools,
-  ...visionOnlyTools,
+export const allTools: Tool<any>[] = ensureUniqueTools([
+  ...accessibilityTools,
+  ...visualTools,
 ]);

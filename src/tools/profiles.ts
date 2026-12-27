@@ -812,6 +812,51 @@ export const browserDeleteProfile = defineTool({
   },
 });
 
+const sessionStateManagementSchema = z.discriminatedUnion('operation', [
+  z.object({
+    operation: z.literal('save'),
+    name: profileNameSchema,
+    description: z.string().optional(),
+  }),
+  z.object({
+    operation: z.literal('restore'),
+    name: profileNameSchema,
+  }),
+  z.object({
+    operation: z.literal('list'),
+  }),
+  z.object({
+    operation: z.literal('delete'),
+    name: profileNameSchema,
+  }),
+]);
+
+export const browserManageSessionStates = defineTool({
+  capability: 'core',
+  schema: {
+    name: 'browser_manage_session_states',
+    title: 'Manage saved session states',
+    description: 'Save, restore, list, or delete named Darbot session-state snapshots. These operations manage detached browser state, not real Edge profiles.',
+    inputSchema: sessionStateManagementSchema,
+    type: 'destructive',
+  },
+  handle: async (context, params) => {
+    switch (params.operation) {
+      case 'save':
+        return browserSaveProfile.handle(context, {
+          name: params.name,
+          ...(params.description !== undefined && { description: params.description }),
+        });
+      case 'restore':
+        return browserSwitchProfile.handle(context, { name: params.name });
+      case 'list':
+        return browserListProfiles.handle(context, {});
+      case 'delete':
+        return browserDeleteProfile.handle(context, { name: params.name });
+    }
+  },
+});
+
 /**
  * Discover real Microsoft Edge browser profiles by reading the per-platform
  * `User Data` directory. Falls back to enumerating folder names when the

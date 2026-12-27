@@ -36,7 +36,7 @@ For client-side configuration, see
 
 ### Browser automation
 
-- 68 autonomous Darbot tools, mirroring the cloud edition (snapshot and
+- 64 autonomous Darbot tools, mirroring the cloud edition (snapshot and
   coordinate-based screen tools).
 - Scroll, clock, emulation, and storage helpers.
 - Profile / session management via persistent storage volume.

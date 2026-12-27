@@ -30,14 +30,15 @@ function tool(name: string) {
 }
 
 test('workflow management tools expose registered templates', async () => {
-  const result = await tool('browser_workflow_list').handle(context, {});
+  const result = await tool('browser_workflow_manage').handle(context, { operation: 'list' });
   const text = (result.resultOverride!.content[0] as { text: string }).text;
   expect(text).toContain('github_issue_management');
   expect(text).toContain('repository_analysis');
 });
 
 test('workflow registration adds a serializable template', async () => {
-  await tool('browser_workflow_register').handle(context, {
+  await tool('browser_workflow_manage').handle(context, {
+    operation: 'register',
     name: 'registration_test',
     description: 'Test workflow registration',
     requiredParameters: [],
@@ -45,13 +46,16 @@ test('workflow registration adds a serializable template', async () => {
     successCriteria: ['registered'],
     steps: [{ action: 'screenshot', parameters: {} }],
   });
-  const result = await tool('browser_workflow_list').handle(context, {});
+  const result = await tool('browser_workflow_manage').handle(context, { operation: 'list' });
   const text = (result.resultOverride!.content[0] as { text: string }).text;
   expect(text).toContain('registration_test');
 });
 
 test('workflow cancellation reports an unknown execution', async () => {
-  const result = await tool('browser_workflow_cancel').handle(context, { execution_id: 'missing_execution' });
+  const result = await tool('browser_workflow_manage').handle(context, {
+    operation: 'cancel',
+    execution_id: 'missing_execution',
+  });
   const text = (result.resultOverride!.content[0] as { text: string }).text;
   expect(text).toContain('was not found');
 });
@@ -105,10 +109,16 @@ test('memory tools list and clear an isolated directory', async () => {
       visited: true,
     }));
 
-    const listResult = await tool('browser_memory_list').handle(context, { storage_path: storageName });
+    const listResult = await tool('browser_memory_manage').handle(context, {
+      operation: 'list',
+      storage_path: storageName,
+    });
     expect((listResult.resultOverride!.content[0] as { text: string }).text).toContain('https://example.com');
 
-    const clearResult = await tool('browser_memory_clear').handle(context, { storage_path: storageName });
+    const clearResult = await tool('browser_memory_manage').handle(context, {
+      operation: 'clear',
+      storage_path: storageName,
+    });
     expect((clearResult.resultOverride!.content[0] as { text: string }).text).toContain('Crawl memory cleared');
     await expect(fs.promises.access(path.join(storagePath, 'aaaaaaaaaaaaaaaa.json'))).rejects.toThrow();
     await expect(fs.promises.readFile(path.join(storagePath, 'notes.json'), 'utf8')).resolves.toBe('{"keep":true}');
@@ -118,6 +128,6 @@ test('memory tools list and clear an isolated directory', async () => {
 });
 
 test('memory tools reject paths outside the configured root', async () => {
-  await expect(tool('browser_memory_clear').handle(context, { storage_path: '..' }))
+  await expect(tool('browser_memory_manage').handle(context, { operation: 'clear', storage_path: '..' }))
       .rejects.toThrow('must stay inside');
 });

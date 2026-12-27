@@ -53,7 +53,7 @@ probes `/health`; success proves reachability, not MCP authorization.
 
 1. Sign in with Microsoft.
 2. Run **Test Cloud Connection**.
-3. Open agent mode and confirm that 68 Darbot tools are listed.
+3. Open agent mode and confirm that 64 Darbot tools are listed.
 4. Run a navigation and snapshot operation.
 5. If authentication is enforced, confirm the server rejects missing and
    invalid bearer tokens.

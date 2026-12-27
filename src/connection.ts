@@ -15,16 +15,36 @@
  */
 
 import { Server as McpServer } from '@modelcontextprotocol/sdk/server/index.js';
-import { CallToolRequestSchema, ListToolsRequestSchema, Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
+import { CallToolRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema, ReadResourceRequestSchema, Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 
 import { Context } from './context.js';
 import { allTools } from './tools.js';
 import { packageJSON } from './package.js';
+import { resourceProviders } from './resources/index.js';
 
 import { FullConfig, validateConfig } from './config.js';
 
 import type { BrowserContextFactory } from './browserContextFactory.js';
+
+function legacyToolRequest(name: string, args: Record<string, unknown> | undefined) {
+  const aliases: Record<string, { name: string, operation: string }> = {
+    browser_save_profile: { name: 'browser_manage_session_states', operation: 'save' },
+    browser_switch_profile: { name: 'browser_manage_session_states', operation: 'restore' },
+    browser_list_profiles: { name: 'browser_manage_session_states', operation: 'list' },
+    browser_delete_profile: { name: 'browser_manage_session_states', operation: 'delete' },
+    browser_workflow_list: { name: 'browser_workflow_manage', operation: 'list' },
+    browser_workflow_active: { name: 'browser_workflow_manage', operation: 'active' },
+    browser_workflow_cancel: { name: 'browser_workflow_manage', operation: 'cancel' },
+    browser_workflow_register: { name: 'browser_workflow_manage', operation: 'register' },
+    browser_memory_list: { name: 'browser_memory_manage', operation: 'list' },
+    browser_memory_clear: { name: 'browser_memory_manage', operation: 'clear' },
+  };
+  const alias = aliases[name];
+  return alias
+    ? { name: alias.name, args: { ...args, operation: alias.operation } }
+    : { name, args };
+}
 
 export function createConnection(
   config: FullConfig,
@@ -37,7 +57,22 @@ export function createConnection(
   const server = new McpServer({ name: 'Browser', version: packageJSON.version }, {
     capabilities: {
       tools: {},
+      resources: {},
     }
+  });
+
+  server.setRequestHandler(ListResourcesRequestSchema, async () => {
+    const resources = (await Promise.all(resourceProviders.map(provider => provider.list(context)))).flat();
+    return { resources };
+  });
+
+  server.setRequestHandler(ReadResourceRequestSchema, async request => {
+    for (const provider of resourceProviders) {
+      const contents = await provider.read(context, request.params.uri);
+      if (contents)
+        return { contents: [contents] };
+    }
+    throw new Error(`Resource "${request.params.uri}" not found`);
   });
 
   server.setRequestHandler(ListToolsRequestSchema, async () => {
@@ -63,7 +98,8 @@ export function createConnection(
       content: [{ type: 'text', text: messages.join('\n') }],
       isError: true,
     });
-    const tool = tools.find(tool => tool.schema.name === request.params.name);
+    const invocation = legacyToolRequest(request.params.name, request.params.arguments);
+    const tool = tools.find(tool => tool.schema.name === invocation.name);
     if (!tool)
       return errorResult(`Tool "${request.params.name}" not found`);
 
@@ -75,7 +111,7 @@ export function createConnection(
       return errorResult(`Tool "${request.params.name}" does not handle the modal state.`, ...context.modalStatesMarkdown());
 
     try {
-      return await context.run(tool, request.params.arguments);
+      return await context.run(tool, invocation.args);
     } catch (error) {
       return errorResult(String(error));
     }

@@ -10,7 +10,7 @@ actions for managing a stand-alone server process.
 
 - **Version:** 2.1.4
 - **VS Code engine:** ^1.132.0
-- **Server tool count:** 68 (snapshot, session portability, and coordinate-screen tools)
+- **Server tool count:** 64 (snapshot, session portability, and coordinate-screen tools)
 - **Default browser:** Microsoft Edge (`msedge`)
 
 ## What it does
@@ -118,7 +118,7 @@ the server without reinstalling the npm package.
 
 ## Usage with GitHub Copilot Chat
 
-Once the MCP Gallery is enabled and the server is registered, the 68
+Once the MCP Gallery is enabled and the server is registered, the 64
 browser tools appear as `darbot/*` tools in agent mode. Sample prompts:
 
 ```text

@@ -9,7 +9,7 @@
 
 - Added individual operations for portable session-state export/import and
   workspace-metadata import.
-- Advanced connector coverage to the registration-truth **68**-tool registry
+- Advanced connector coverage to the registration-truth **64**-tool registry
   plus generic list/execute helpers.
 - Backed `/api/v1/tools` and `/api/v1/tools/{toolName}` with executable,
   principal-isolated REST sessions.

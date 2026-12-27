@@ -3,7 +3,7 @@
   "info": {
     "version": "2.1.4",
     "title": "Darbot Browser MCP",
-    "description": "Browser automation for Microsoft Power Platform and Copilot Studio. Provides registration-truth 68 Darbot Browser MCP tools plus generic list and execute operations (75 OpenAPI paths).",
+    "description": "Browser automation for Microsoft Power Platform and Copilot Studio. Provides registration-truth 64 Darbot Browser MCP tools plus generic list and execute operations (71 OpenAPI paths).",
     "contact": {
       "name": "Darbot Labs Support",
       "url": "https://github.com/darbotlabs/darbot-browser-mcp",
@@ -213,265 +213,9 @@
         }
       }
     },
-    "/tools/browser_analyze_context": {
-      "post": {
-        "summary": "Analyze Context",
-        "description": "Execute the browser_analyze_context Darbot Browser MCP tool.",
-        "operationId": "BrowserAnalyzeContext",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Analyze Context"
-      }
-    },
-    "/tools/browser_clear_cookies": {
-      "post": {
-        "summary": "Clear Cookies",
-        "description": "Execute the browser_clear_cookies Darbot Browser MCP tool.",
-        "operationId": "BrowserClearCookies",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Clear Cookies"
-      }
-    },
-    "/tools/browser_click": {
-      "post": {
-        "summary": "Click",
-        "description": "Execute the browser_click Darbot Browser MCP tool.",
-        "operationId": "BrowserClick",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Click"
-      }
-    },
-    "/tools/browser_clock_fast_forward": {
-      "post": {
-        "summary": "Clock Fast Forward",
-        "description": "Execute the browser_clock_fast_forward Darbot Browser MCP tool.",
-        "operationId": "BrowserClockFastForward",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Clock Fast Forward"
-      }
-    },
-    "/tools/browser_clock_install": {
-      "post": {
-        "summary": "Clock Install",
-        "description": "Execute the browser_clock_install Darbot Browser MCP tool.",
-        "operationId": "BrowserClockInstall",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Clock Install"
-      }
-    },
-    "/tools/browser_clock_pause": {
-      "post": {
-        "summary": "Clock Pause",
-        "description": "Execute the browser_clock_pause Darbot Browser MCP tool.",
-        "operationId": "BrowserClockPause",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Clock Pause"
-      }
-    },
-    "/tools/browser_clock_resume": {
-      "post": {
-        "summary": "Clock Resume",
-        "description": "Execute the browser_clock_resume Darbot Browser MCP tool.",
-        "operationId": "BrowserClockResume",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Clock Resume"
-      }
-    },
-    "/tools/browser_clock_set_fixed_time": {
-      "post": {
-        "summary": "Clock Set Fixed Time",
-        "description": "Execute the browser_clock_set_fixed_time Darbot Browser MCP tool.",
-        "operationId": "BrowserClockSetFixedTime",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Clock Set Fixed Time"
-      }
-    },
     "/tools/browser_close": {
       "post": {
-        "summary": "Close",
+        "summary": "Autonomous browser closure",
         "description": "Execute the browser_close Darbot Browser MCP tool.",
         "operationId": "BrowserClose",
         "parameters": [
@@ -498,972 +242,12 @@
             }
           }
         },
-        "x-ms-summary": "Close"
-      }
-    },
-    "/tools/browser_configure_memory": {
-      "post": {
-        "summary": "Configure Memory",
-        "description": "Execute the browser_configure_memory Darbot Browser MCP tool.",
-        "operationId": "BrowserConfigureMemory",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Configure Memory"
-      }
-    },
-    "/tools/browser_console_filtered": {
-      "post": {
-        "summary": "Console Filtered",
-        "description": "Execute the browser_console_filtered Darbot Browser MCP tool.",
-        "operationId": "BrowserConsoleFiltered",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Console Filtered"
-      }
-    },
-    "/tools/browser_console_messages": {
-      "post": {
-        "summary": "Console Messages",
-        "description": "Execute the browser_console_messages Darbot Browser MCP tool.",
-        "operationId": "BrowserConsoleMessages",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Console Messages"
-      }
-    },
-    "/tools/browser_delete_profile": {
-      "post": {
-        "summary": "Delete Profile",
-        "description": "Execute the browser_delete_profile Darbot Browser MCP tool.",
-        "operationId": "BrowserDeleteProfile",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Delete Profile"
-      }
-    },
-    "/tools/browser_discover_profiles": {
-      "post": {
-        "summary": "Discover Profiles",
-        "description": "Execute the browser_discover_profiles Darbot Browser MCP tool.",
-        "operationId": "BrowserDiscoverProfiles",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Discover Profiles"
-      }
-    },
-    "/tools/browser_drag": {
-      "post": {
-        "summary": "Drag",
-        "description": "Execute the browser_drag Darbot Browser MCP tool.",
-        "operationId": "BrowserDrag",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Drag"
-      }
-    },
-    "/tools/browser_emulate_geolocation": {
-      "post": {
-        "summary": "Emulate Geolocation",
-        "description": "Execute the browser_emulate_geolocation Darbot Browser MCP tool.",
-        "operationId": "BrowserEmulateGeolocation",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Emulate Geolocation"
-      }
-    },
-    "/tools/browser_emulate_media": {
-      "post": {
-        "summary": "Emulate Media",
-        "description": "Execute the browser_emulate_media Darbot Browser MCP tool.",
-        "operationId": "BrowserEmulateMedia",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Emulate Media"
-      }
-    },
-    "/tools/browser_emulate_timezone": {
-      "post": {
-        "summary": "Emulate Timezone",
-        "description": "Execute the browser_emulate_timezone Darbot Browser MCP tool.",
-        "operationId": "BrowserEmulateTimezone",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Emulate Timezone"
-      }
-    },
-    "/tools/browser_evaluate": {
-      "post": {
-        "summary": "Evaluate",
-        "description": "Execute the browser_evaluate Darbot Browser MCP tool.",
-        "operationId": "BrowserEvaluate",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Evaluate"
-      }
-    },
-    "/tools/browser_execute_intent": {
-      "post": {
-        "summary": "Execute Intent",
-        "description": "Execute the browser_execute_intent Darbot Browser MCP tool.",
-        "operationId": "BrowserExecuteIntent",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Execute Intent"
-      }
-    },
-    "/tools/browser_execute_workflow": {
-      "post": {
-        "summary": "Execute Workflow",
-        "description": "Execute the browser_execute_workflow Darbot Browser MCP tool.",
-        "operationId": "BrowserExecuteWorkflow",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Execute Workflow"
-      }
-    },
-    "/tools/browser_export_session_state": {
-      "post": {
-        "summary": "Export Session State",
-        "description": "Execute the browser_export_session_state Darbot Browser MCP tool.",
-        "operationId": "BrowserExportSessionState",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Export Session State"
-      }
-    },
-    "/tools/browser_file_upload": {
-      "post": {
-        "summary": "File Upload",
-        "description": "Execute the browser_file_upload Darbot Browser MCP tool.",
-        "operationId": "BrowserFileUpload",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "File Upload"
-      }
-    },
-    "/tools/browser_generate_playwright_test": {
-      "post": {
-        "summary": "Generate Playwright Test",
-        "description": "Execute the browser_generate_playwright_test Darbot Browser MCP tool.",
-        "operationId": "BrowserGeneratePlaywrightTest",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Generate Playwright Test"
-      }
-    },
-    "/tools/browser_get_cookies": {
-      "post": {
-        "summary": "Get Cookies",
-        "description": "Execute the browser_get_cookies Darbot Browser MCP tool.",
-        "operationId": "BrowserGetCookies",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Get Cookies"
-      }
-    },
-    "/tools/browser_get_local_storage": {
-      "post": {
-        "summary": "Get Local Storage",
-        "description": "Execute the browser_get_local_storage Darbot Browser MCP tool.",
-        "operationId": "BrowserGetLocalStorage",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Get Local Storage"
-      }
-    },
-    "/tools/browser_handle_dialog": {
-      "post": {
-        "summary": "Handle Dialog",
-        "description": "Execute the browser_handle_dialog Darbot Browser MCP tool.",
-        "operationId": "BrowserHandleDialog",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Handle Dialog"
-      }
-    },
-    "/tools/browser_hover": {
-      "post": {
-        "summary": "Hover",
-        "description": "Execute the browser_hover Darbot Browser MCP tool.",
-        "operationId": "BrowserHover",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Hover"
-      }
-    },
-    "/tools/browser_import_session_state": {
-      "post": {
-        "summary": "Import Session State",
-        "description": "Execute the browser_import_session_state Darbot Browser MCP tool.",
-        "operationId": "BrowserImportSessionState",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Import Session State"
-      }
-    },
-    "/tools/browser_import_workspace_metadata": {
-      "post": {
-        "summary": "Import Workspace Metadata",
-        "description": "Execute the browser_import_workspace_metadata Darbot Browser MCP tool.",
-        "operationId": "BrowserImportWorkspaceMetadata",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Import Workspace Metadata"
-      }
-    },
-    "/tools/browser_install": {
-      "post": {
-        "summary": "Install",
-        "description": "Execute the browser_install Darbot Browser MCP tool.",
-        "operationId": "BrowserInstall",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Install"
-      }
-    },
-    "/tools/browser_list_profiles": {
-      "post": {
-        "summary": "List Profiles",
-        "description": "Execute the browser_list_profiles Darbot Browser MCP tool.",
-        "operationId": "BrowserListProfiles",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "List Profiles"
-      }
-    },
-    "/tools/browser_navigate": {
-      "post": {
-        "summary": "Navigate",
-        "description": "Execute the browser_navigate Darbot Browser MCP tool.",
-        "operationId": "BrowserNavigate",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Navigate"
-      }
-    },
-    "/tools/browser_navigate_back": {
-      "post": {
-        "summary": "Navigate Back",
-        "description": "Execute the browser_navigate_back Darbot Browser MCP tool.",
-        "operationId": "BrowserNavigateBack",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Navigate Back"
-      }
-    },
-    "/tools/browser_navigate_forward": {
-      "post": {
-        "summary": "Navigate Forward",
-        "description": "Execute the browser_navigate_forward Darbot Browser MCP tool.",
-        "operationId": "BrowserNavigateForward",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Navigate Forward"
-      }
-    },
-    "/tools/browser_network_requests": {
-      "post": {
-        "summary": "Network Requests",
-        "description": "Execute the browser_network_requests Darbot Browser MCP tool.",
-        "operationId": "BrowserNetworkRequests",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Network Requests"
-      }
-    },
-    "/tools/browser_pdf_save": {
-      "post": {
-        "summary": "Pdf Save",
-        "description": "Execute the browser_pdf_save Darbot Browser MCP tool.",
-        "operationId": "BrowserPdfSave",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Pdf Save"
-      }
-    },
-    "/tools/browser_performance_metrics": {
-      "post": {
-        "summary": "Performance Metrics",
-        "description": "Execute the browser_performance_metrics Darbot Browser MCP tool.",
-        "operationId": "BrowserPerformanceMetrics",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Performance Metrics"
-      }
-    },
-    "/tools/browser_press_key": {
-      "post": {
-        "summary": "Press Key",
-        "description": "Execute the browser_press_key Darbot Browser MCP tool.",
-        "operationId": "BrowserPressKey",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Press Key"
+        "x-ms-summary": "Autonomous browser closure"
       }
     },
     "/tools/browser_resize": {
       "post": {
-        "summary": "Resize",
+        "summary": "Autonomous window resizing",
         "description": "Execute the browser_resize Darbot Browser MCP tool.",
         "operationId": "BrowserResize",
         "parameters": [
@@ -1490,14 +274,14 @@
             }
           }
         },
-        "x-ms-summary": "Resize"
+        "x-ms-summary": "Autonomous window resizing"
       }
     },
-    "/tools/browser_save_profile": {
+    "/tools/browser_console_messages": {
       "post": {
-        "summary": "Save Profile",
-        "description": "Execute the browser_save_profile Darbot Browser MCP tool.",
-        "operationId": "BrowserSaveProfile",
+        "summary": "Autonomous console monitoring",
+        "description": "Execute the browser_console_messages Darbot Browser MCP tool.",
+        "operationId": "BrowserConsoleMessages",
         "parameters": [
           {
             "name": "body",
@@ -1522,14 +306,14 @@
             }
           }
         },
-        "x-ms-summary": "Save Profile"
+        "x-ms-summary": "Autonomous console monitoring"
       }
     },
-    "/tools/browser_save_storage_state": {
+    "/tools/browser_handle_dialog": {
       "post": {
-        "summary": "Save Storage State",
-        "description": "Execute the browser_save_storage_state Darbot Browser MCP tool.",
-        "operationId": "BrowserSaveStorageState",
+        "summary": "Autonomous dialog handling",
+        "description": "Execute the browser_handle_dialog Darbot Browser MCP tool.",
+        "operationId": "BrowserHandleDialog",
         "parameters": [
           {
             "name": "body",
@@ -1554,14 +338,14 @@
             }
           }
         },
-        "x-ms-summary": "Save Storage State"
+        "x-ms-summary": "Autonomous dialog handling"
       }
     },
-    "/tools/browser_workflow_list": {
+    "/tools/browser_evaluate": {
       "post": {
-        "summary": "List Workflow Templates",
-        "description": "Execute the browser_workflow_list Darbot Browser MCP tool.",
-        "operationId": "BrowserWorkflowList",
+        "summary": "Execute JavaScript",
+        "description": "Execute the browser_evaluate Darbot Browser MCP tool.",
+        "operationId": "BrowserEvaluate",
         "parameters": [
           {
             "name": "body",
@@ -1586,14 +370,14 @@
             }
           }
         },
-        "x-ms-summary": "List Workflow Templates"
+        "x-ms-summary": "Execute JavaScript"
       }
     },
-    "/tools/browser_workflow_active": {
+    "/tools/browser_file_upload": {
       "post": {
-        "summary": "List Active Workflows",
-        "description": "Execute the browser_workflow_active Darbot Browser MCP tool.",
-        "operationId": "BrowserWorkflowActive",
+        "summary": "Autonomous file upload",
+        "description": "Execute the browser_file_upload Darbot Browser MCP tool.",
+        "operationId": "BrowserFileUpload",
         "parameters": [
           {
             "name": "body",
@@ -1618,14 +402,14 @@
             }
           }
         },
-        "x-ms-summary": "List Active Workflows"
+        "x-ms-summary": "Autonomous file upload"
       }
     },
-    "/tools/browser_workflow_cancel": {
+    "/tools/browser_install": {
       "post": {
-        "summary": "Cancel Workflow",
-        "description": "Execute the browser_workflow_cancel Darbot Browser MCP tool.",
-        "operationId": "BrowserWorkflowCancel",
+        "summary": "Autonomous browser installation",
+        "description": "Execute the browser_install Darbot Browser MCP tool.",
+        "operationId": "BrowserInstall",
         "parameters": [
           {
             "name": "body",
@@ -1650,14 +434,14 @@
             }
           }
         },
-        "x-ms-summary": "Cancel Workflow"
+        "x-ms-summary": "Autonomous browser installation"
       }
     },
-    "/tools/browser_workflow_register": {
+    "/tools/browser_press_key": {
       "post": {
-        "summary": "Register Workflow",
-        "description": "Execute the browser_workflow_register Darbot Browser MCP tool.",
-        "operationId": "BrowserWorkflowRegister",
+        "summary": "Autonomous keyboard input",
+        "description": "Execute the browser_press_key Darbot Browser MCP tool.",
+        "operationId": "BrowserPressKey",
         "parameters": [
           {
             "name": "body",
@@ -1682,14 +466,14 @@
             }
           }
         },
-        "x-ms-summary": "Register Workflow"
+        "x-ms-summary": "Autonomous keyboard input"
       }
     },
-    "/tools/browser_memory_list": {
+    "/tools/browser_navigate": {
       "post": {
-        "summary": "List Crawl Memory",
-        "description": "Execute the browser_memory_list Darbot Browser MCP tool.",
-        "operationId": "BrowserMemoryList",
+        "summary": "Navigate to a URL",
+        "description": "Execute the browser_navigate Darbot Browser MCP tool.",
+        "operationId": "BrowserNavigate",
         "parameters": [
           {
             "name": "body",
@@ -1714,14 +498,14 @@
             }
           }
         },
-        "x-ms-summary": "List Crawl Memory"
+        "x-ms-summary": "Navigate to a URL"
       }
     },
-    "/tools/browser_memory_clear": {
+    "/tools/browser_navigate_back": {
       "post": {
-        "summary": "Clear Crawl Memory",
-        "description": "Execute the browser_memory_clear Darbot Browser MCP tool.",
-        "operationId": "BrowserMemoryClear",
+        "summary": "Go back",
+        "description": "Execute the browser_navigate_back Darbot Browser MCP tool.",
+        "operationId": "BrowserNavigateBack",
         "parameters": [
           {
             "name": "body",
@@ -1746,14 +530,14 @@
             }
           }
         },
-        "x-ms-summary": "Clear Crawl Memory"
+        "x-ms-summary": "Go back"
       }
     },
-    "/tools/browser_screen_capture": {
+    "/tools/browser_navigate_forward": {
       "post": {
-        "summary": "Screen Capture",
-        "description": "Execute the browser_screen_capture Darbot Browser MCP tool.",
-        "operationId": "BrowserScreenCapture",
+        "summary": "Go forward",
+        "description": "Execute the browser_navigate_forward Darbot Browser MCP tool.",
+        "operationId": "BrowserNavigateForward",
         "parameters": [
           {
             "name": "body",
@@ -1778,14 +562,14 @@
             }
           }
         },
-        "x-ms-summary": "Screen Capture"
+        "x-ms-summary": "Go forward"
       }
     },
-    "/tools/browser_screen_click": {
+    "/tools/browser_network_requests": {
       "post": {
-        "summary": "Screen Click",
-        "description": "Execute the browser_screen_click Darbot Browser MCP tool.",
-        "operationId": "BrowserScreenClick",
+        "summary": "Autonomous network monitoring",
+        "description": "Execute the browser_network_requests Darbot Browser MCP tool.",
+        "operationId": "BrowserNetworkRequests",
         "parameters": [
           {
             "name": "body",
@@ -1810,14 +594,14 @@
             }
           }
         },
-        "x-ms-summary": "Screen Click"
+        "x-ms-summary": "Autonomous network monitoring"
       }
     },
-    "/tools/browser_screen_drag": {
+    "/tools/browser_pdf_save": {
       "post": {
-        "summary": "Screen Drag",
-        "description": "Execute the browser_screen_drag Darbot Browser MCP tool.",
-        "operationId": "BrowserScreenDrag",
+        "summary": "Autonomous PDF generation",
+        "description": "Execute the browser_pdf_save Darbot Browser MCP tool.",
+        "operationId": "BrowserPdfSave",
         "parameters": [
           {
             "name": "body",
@@ -1842,14 +626,14 @@
             }
           }
         },
-        "x-ms-summary": "Screen Drag"
+        "x-ms-summary": "Autonomous PDF generation"
       }
     },
-    "/tools/browser_screen_move_mouse": {
+    "/tools/browser_manage_session_states": {
       "post": {
-        "summary": "Screen Move Mouse",
-        "description": "Execute the browser_screen_move_mouse Darbot Browser MCP tool.",
-        "operationId": "BrowserScreenMoveMouse",
+        "summary": "Manage saved session states",
+        "description": "Execute the browser_manage_session_states Darbot Browser MCP tool.",
+        "operationId": "BrowserManageSessionStates",
         "parameters": [
           {
             "name": "body",
@@ -1874,14 +658,14 @@
             }
           }
         },
-        "x-ms-summary": "Screen Move Mouse"
+        "x-ms-summary": "Manage saved session states"
       }
     },
-    "/tools/browser_screen_type": {
+    "/tools/browser_export_session_state": {
       "post": {
-        "summary": "Screen Type",
-        "description": "Execute the browser_screen_type Darbot Browser MCP tool.",
-        "operationId": "BrowserScreenType",
+        "summary": "Export session state bundle",
+        "description": "Execute the browser_export_session_state Darbot Browser MCP tool.",
+        "operationId": "BrowserExportSessionState",
         "parameters": [
           {
             "name": "body",
@@ -1906,14 +690,14 @@
             }
           }
         },
-        "x-ms-summary": "Screen Type"
+        "x-ms-summary": "Export session state bundle"
       }
     },
-    "/tools/browser_scroll": {
+    "/tools/browser_import_session_state": {
       "post": {
-        "summary": "Scroll",
-        "description": "Execute the browser_scroll Darbot Browser MCP tool.",
-        "operationId": "BrowserScroll",
+        "summary": "Import session state bundle",
+        "description": "Execute the browser_import_session_state Darbot Browser MCP tool.",
+        "operationId": "BrowserImportSessionState",
         "parameters": [
           {
             "name": "body",
@@ -1938,14 +722,14 @@
             }
           }
         },
-        "x-ms-summary": "Scroll"
+        "x-ms-summary": "Import session state bundle"
       }
     },
-    "/tools/browser_scroll_to_element": {
+    "/tools/browser_import_workspace_metadata": {
       "post": {
-        "summary": "Scroll To Element",
-        "description": "Execute the browser_scroll_to_element Darbot Browser MCP tool.",
-        "operationId": "BrowserScrollToElement",
+        "summary": "Import workspace metadata",
+        "description": "Execute the browser_import_workspace_metadata Darbot Browser MCP tool.",
+        "operationId": "BrowserImportWorkspaceMetadata",
         "parameters": [
           {
             "name": "body",
@@ -1970,14 +754,14 @@
             }
           }
         },
-        "x-ms-summary": "Scroll To Element"
+        "x-ms-summary": "Import workspace metadata"
       }
     },
-    "/tools/browser_select_option": {
+    "/tools/browser_discover_profiles": {
       "post": {
-        "summary": "Select Option",
-        "description": "Execute the browser_select_option Darbot Browser MCP tool.",
-        "operationId": "BrowserSelectOption",
+        "summary": "Discover Edge browser profiles",
+        "description": "Execute the browser_discover_profiles Darbot Browser MCP tool.",
+        "operationId": "BrowserDiscoverProfiles",
         "parameters": [
           {
             "name": "body",
@@ -2002,300 +786,12 @@
             }
           }
         },
-        "x-ms-summary": "Select Option"
-      }
-    },
-    "/tools/browser_set_cookie": {
-      "post": {
-        "summary": "Set Cookie",
-        "description": "Execute the browser_set_cookie Darbot Browser MCP tool.",
-        "operationId": "BrowserSetCookie",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Set Cookie"
-      }
-    },
-    "/tools/browser_set_local_storage": {
-      "post": {
-        "summary": "Set Local Storage",
-        "description": "Execute the browser_set_local_storage Darbot Browser MCP tool.",
-        "operationId": "BrowserSetLocalStorage",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Set Local Storage"
-      }
-    },
-    "/tools/browser_snapshot": {
-      "post": {
-        "summary": "Snapshot",
-        "description": "Execute the browser_snapshot Darbot Browser MCP tool.",
-        "operationId": "BrowserSnapshot",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Snapshot"
-      }
-    },
-    "/tools/browser_start_autonomous_crawl": {
-      "post": {
-        "summary": "Start Autonomous Crawl",
-        "description": "Execute the browser_start_autonomous_crawl Darbot Browser MCP tool.",
-        "operationId": "BrowserStartAutonomousCrawl",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Start Autonomous Crawl"
-      }
-    },
-    "/tools/browser_switch_profile": {
-      "post": {
-        "summary": "Switch Profile",
-        "description": "Execute the browser_switch_profile Darbot Browser MCP tool.",
-        "operationId": "BrowserSwitchProfile",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Switch Profile"
-      }
-    },
-    "/tools/browser_tab_close": {
-      "post": {
-        "summary": "Tab Close",
-        "description": "Execute the browser_tab_close Darbot Browser MCP tool.",
-        "operationId": "BrowserTabClose",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Tab Close"
-      }
-    },
-    "/tools/browser_tab_list": {
-      "post": {
-        "summary": "Tab List",
-        "description": "Execute the browser_tab_list Darbot Browser MCP tool.",
-        "operationId": "BrowserTabList",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Tab List"
-      }
-    },
-    "/tools/browser_tab_new": {
-      "post": {
-        "summary": "Tab New",
-        "description": "Execute the browser_tab_new Darbot Browser MCP tool.",
-        "operationId": "BrowserTabNew",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Tab New"
-      }
-    },
-    "/tools/browser_tab_select": {
-      "post": {
-        "summary": "Tab Select",
-        "description": "Execute the browser_tab_select Darbot Browser MCP tool.",
-        "operationId": "BrowserTabSelect",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": false,
-            "schema": {
-              "$ref": "#/definitions/GenericToolRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tool execution response",
-            "schema": {
-              "$ref": "#/definitions/ToolResponse"
-            }
-          },
-          "502": {
-            "description": "Upstream gateway or development tunnel is unavailable.",
-            "schema": {
-              "$ref": "#/definitions/GatewayErrorResponse"
-            }
-          }
-        },
-        "x-ms-summary": "Tab Select"
+        "x-ms-summary": "Discover Edge browser profiles"
       }
     },
     "/tools/browser_take_screenshot": {
       "post": {
-        "summary": "Take Screenshot",
+        "summary": "Autonomous screenshot capture",
         "description": "Execute the browser_take_screenshot Darbot Browser MCP tool.",
         "operationId": "BrowserTakeScreenshot",
         "parameters": [
@@ -2322,12 +818,140 @@
             }
           }
         },
-        "x-ms-summary": "Take Screenshot"
+        "x-ms-summary": "Autonomous screenshot capture"
+      }
+    },
+    "/tools/browser_snapshot": {
+      "post": {
+        "summary": "Autonomous page snapshot",
+        "description": "Execute the browser_snapshot Darbot Browser MCP tool.",
+        "operationId": "BrowserSnapshot",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous page snapshot"
+      }
+    },
+    "/tools/browser_click": {
+      "post": {
+        "summary": "Autonomous click",
+        "description": "Execute the browser_click Darbot Browser MCP tool.",
+        "operationId": "BrowserClick",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous click"
+      }
+    },
+    "/tools/browser_drag": {
+      "post": {
+        "summary": "Autonomous drag & drop",
+        "description": "Execute the browser_drag Darbot Browser MCP tool.",
+        "operationId": "BrowserDrag",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous drag & drop"
+      }
+    },
+    "/tools/browser_hover": {
+      "post": {
+        "summary": "Autonomous hover",
+        "description": "Execute the browser_hover Darbot Browser MCP tool.",
+        "operationId": "BrowserHover",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous hover"
       }
     },
     "/tools/browser_type": {
       "post": {
-        "summary": "Type",
+        "summary": "Autonomous text input",
         "description": "Execute the browser_type Darbot Browser MCP tool.",
         "operationId": "BrowserType",
         "parameters": [
@@ -2354,12 +978,204 @@
             }
           }
         },
-        "x-ms-summary": "Type"
+        "x-ms-summary": "Autonomous text input"
+      }
+    },
+    "/tools/browser_select_option": {
+      "post": {
+        "summary": "Autonomous dropdown selection",
+        "description": "Execute the browser_select_option Darbot Browser MCP tool.",
+        "operationId": "BrowserSelectOption",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous dropdown selection"
+      }
+    },
+    "/tools/browser_tab_list": {
+      "post": {
+        "summary": "Autonomous tab listing",
+        "description": "Execute the browser_tab_list Darbot Browser MCP tool.",
+        "operationId": "BrowserTabList",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous tab listing"
+      }
+    },
+    "/tools/browser_tab_new": {
+      "post": {
+        "summary": "Autonomous new tab creation",
+        "description": "Execute the browser_tab_new Darbot Browser MCP tool.",
+        "operationId": "BrowserTabNew",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous new tab creation"
+      }
+    },
+    "/tools/browser_tab_select": {
+      "post": {
+        "summary": "Autonomous tab selection",
+        "description": "Execute the browser_tab_select Darbot Browser MCP tool.",
+        "operationId": "BrowserTabSelect",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous tab selection"
+      }
+    },
+    "/tools/browser_tab_close": {
+      "post": {
+        "summary": "Autonomous tab closure",
+        "description": "Execute the browser_tab_close Darbot Browser MCP tool.",
+        "operationId": "BrowserTabClose",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous tab closure"
+      }
+    },
+    "/tools/browser_generate_playwright_test": {
+      "post": {
+        "summary": "Autonomous test generation",
+        "description": "Execute the browser_generate_playwright_test Darbot Browser MCP tool.",
+        "operationId": "BrowserGeneratePlaywrightTest",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous test generation"
       }
     },
     "/tools/browser_wait_for": {
       "post": {
-        "summary": "Wait For",
+        "summary": "Autonomous wait conditions",
         "description": "Execute the browser_wait_for Darbot Browser MCP tool.",
         "operationId": "BrowserWaitFor",
         "parameters": [
@@ -2386,7 +1202,1063 @@
             }
           }
         },
-        "x-ms-summary": "Wait For"
+        "x-ms-summary": "Autonomous wait conditions"
+      }
+    },
+    "/tools/browser_execute_intent": {
+      "post": {
+        "summary": "AI-Native Intent Execution",
+        "description": "Execute the browser_execute_intent Darbot Browser MCP tool.",
+        "operationId": "BrowserExecuteIntent",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "AI-Native Intent Execution"
+      }
+    },
+    "/tools/browser_execute_workflow": {
+      "post": {
+        "summary": "AI-Native Workflow Execution",
+        "description": "Execute the browser_execute_workflow Darbot Browser MCP tool.",
+        "operationId": "BrowserExecuteWorkflow",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "AI-Native Workflow Execution"
+      }
+    },
+    "/tools/browser_analyze_context": {
+      "post": {
+        "summary": "AI-Native Context Analysis",
+        "description": "Execute the browser_analyze_context Darbot Browser MCP tool.",
+        "operationId": "BrowserAnalyzeContext",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "AI-Native Context Analysis"
+      }
+    },
+    "/tools/browser_start_autonomous_crawl": {
+      "post": {
+        "summary": "Manage Autonomous Crawling",
+        "description": "Execute the browser_start_autonomous_crawl Darbot Browser MCP tool.",
+        "operationId": "BrowserStartAutonomousCrawl",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Manage Autonomous Crawling"
+      }
+    },
+    "/tools/browser_configure_memory": {
+      "post": {
+        "summary": "Configure Crawl Memory",
+        "description": "Execute the browser_configure_memory Darbot Browser MCP tool.",
+        "operationId": "BrowserConfigureMemory",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Configure Crawl Memory"
+      }
+    },
+    "/tools/browser_scroll": {
+      "post": {
+        "summary": "Autonomous page scrolling",
+        "description": "Execute the browser_scroll Darbot Browser MCP tool.",
+        "operationId": "BrowserScroll",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous page scrolling"
+      }
+    },
+    "/tools/browser_scroll_to_element": {
+      "post": {
+        "summary": "Autonomous scroll to element",
+        "description": "Execute the browser_scroll_to_element Darbot Browser MCP tool.",
+        "operationId": "BrowserScrollToElement",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous scroll to element"
+      }
+    },
+    "/tools/browser_clock_install": {
+      "post": {
+        "summary": "Autonomous clock installation",
+        "description": "Execute the browser_clock_install Darbot Browser MCP tool.",
+        "operationId": "BrowserClockInstall",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous clock installation"
+      }
+    },
+    "/tools/browser_clock_fast_forward": {
+      "post": {
+        "summary": "Autonomous time fast-forward",
+        "description": "Execute the browser_clock_fast_forward Darbot Browser MCP tool.",
+        "operationId": "BrowserClockFastForward",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous time fast-forward"
+      }
+    },
+    "/tools/browser_clock_pause": {
+      "post": {
+        "summary": "Autonomous clock pause",
+        "description": "Execute the browser_clock_pause Darbot Browser MCP tool.",
+        "operationId": "BrowserClockPause",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous clock pause"
+      }
+    },
+    "/tools/browser_clock_resume": {
+      "post": {
+        "summary": "Autonomous clock resume",
+        "description": "Execute the browser_clock_resume Darbot Browser MCP tool.",
+        "operationId": "BrowserClockResume",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous clock resume"
+      }
+    },
+    "/tools/browser_clock_set_fixed_time": {
+      "post": {
+        "summary": "Autonomous fixed time setting",
+        "description": "Execute the browser_clock_set_fixed_time Darbot Browser MCP tool.",
+        "operationId": "BrowserClockSetFixedTime",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous fixed time setting"
+      }
+    },
+    "/tools/browser_emulate_media": {
+      "post": {
+        "summary": "Autonomous media emulation",
+        "description": "Execute the browser_emulate_media Darbot Browser MCP tool.",
+        "operationId": "BrowserEmulateMedia",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous media emulation"
+      }
+    },
+    "/tools/browser_emulate_geolocation": {
+      "post": {
+        "summary": "Autonomous geolocation emulation",
+        "description": "Execute the browser_emulate_geolocation Darbot Browser MCP tool.",
+        "operationId": "BrowserEmulateGeolocation",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous geolocation emulation"
+      }
+    },
+    "/tools/browser_emulate_timezone": {
+      "post": {
+        "summary": "Autonomous timezone emulation",
+        "description": "Execute the browser_emulate_timezone Darbot Browser MCP tool.",
+        "operationId": "BrowserEmulateTimezone",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous timezone emulation"
+      }
+    },
+    "/tools/browser_console_filtered": {
+      "post": {
+        "summary": "Autonomous filtered console",
+        "description": "Execute the browser_console_filtered Darbot Browser MCP tool.",
+        "operationId": "BrowserConsoleFiltered",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous filtered console"
+      }
+    },
+    "/tools/browser_performance_metrics": {
+      "post": {
+        "summary": "Autonomous performance analysis",
+        "description": "Execute the browser_performance_metrics Darbot Browser MCP tool.",
+        "operationId": "BrowserPerformanceMetrics",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous performance analysis"
+      }
+    },
+    "/tools/browser_save_storage_state": {
+      "post": {
+        "summary": "Autonomous storage state saving",
+        "description": "Execute the browser_save_storage_state Darbot Browser MCP tool.",
+        "operationId": "BrowserSaveStorageState",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous storage state saving"
+      }
+    },
+    "/tools/browser_get_cookies": {
+      "post": {
+        "summary": "Autonomous cookie retrieval",
+        "description": "Execute the browser_get_cookies Darbot Browser MCP tool.",
+        "operationId": "BrowserGetCookies",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous cookie retrieval"
+      }
+    },
+    "/tools/browser_set_cookie": {
+      "post": {
+        "summary": "Autonomous cookie setting",
+        "description": "Execute the browser_set_cookie Darbot Browser MCP tool.",
+        "operationId": "BrowserSetCookie",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous cookie setting"
+      }
+    },
+    "/tools/browser_clear_cookies": {
+      "post": {
+        "summary": "Autonomous cookie clearing",
+        "description": "Execute the browser_clear_cookies Darbot Browser MCP tool.",
+        "operationId": "BrowserClearCookies",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous cookie clearing"
+      }
+    },
+    "/tools/browser_get_local_storage": {
+      "post": {
+        "summary": "Autonomous localStorage retrieval",
+        "description": "Execute the browser_get_local_storage Darbot Browser MCP tool.",
+        "operationId": "BrowserGetLocalStorage",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous localStorage retrieval"
+      }
+    },
+    "/tools/browser_set_local_storage": {
+      "post": {
+        "summary": "Autonomous localStorage setting",
+        "description": "Execute the browser_set_local_storage Darbot Browser MCP tool.",
+        "operationId": "BrowserSetLocalStorage",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Autonomous localStorage setting"
+      }
+    },
+    "/tools/browser_workflow_manage": {
+      "post": {
+        "summary": "Manage workflow templates and executions",
+        "description": "Execute the browser_workflow_manage Darbot Browser MCP tool.",
+        "operationId": "BrowserWorkflowManage",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Manage workflow templates and executions"
+      }
+    },
+    "/tools/browser_memory_manage": {
+      "post": {
+        "summary": "Manage crawl memory",
+        "description": "Execute the browser_memory_manage Darbot Browser MCP tool.",
+        "operationId": "BrowserMemoryManage",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Manage crawl memory"
+      }
+    },
+    "/tools/browser_discover_edge_workspaces": {
+      "post": {
+        "summary": "Discover Edge workspaces",
+        "description": "Execute the browser_discover_edge_workspaces Darbot Browser MCP tool.",
+        "operationId": "BrowserDiscoverEdgeWorkspaces",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Discover Edge workspaces"
+      }
+    },
+    "/tools/browser_import_edge_workspace": {
+      "post": {
+        "summary": "Import Edge workspace copy",
+        "description": "Execute the browser_import_edge_workspace Darbot Browser MCP tool.",
+        "operationId": "BrowserImportEdgeWorkspace",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Import Edge workspace copy"
+      }
+    },
+    "/tools/browser_open_edge_workspace": {
+      "post": {
+        "summary": "Open Edge workspace copy",
+        "description": "Execute the browser_open_edge_workspace Darbot Browser MCP tool.",
+        "operationId": "BrowserOpenEdgeWorkspace",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Open Edge workspace copy"
+      }
+    },
+    "/tools/browser_screen_capture": {
+      "post": {
+        "summary": "Take a screenshot",
+        "description": "Execute the browser_screen_capture Darbot Browser MCP tool.",
+        "operationId": "BrowserScreenCapture",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Take a screenshot"
+      }
+    },
+    "/tools/browser_screen_move_mouse": {
+      "post": {
+        "summary": "Move mouse by coordinates",
+        "description": "Execute the browser_screen_move_mouse Darbot Browser MCP tool.",
+        "operationId": "BrowserScreenMoveMouse",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Move mouse by coordinates"
+      }
+    },
+    "/tools/browser_screen_click": {
+      "post": {
+        "summary": "Click by coordinates",
+        "description": "Execute the browser_screen_click Darbot Browser MCP tool.",
+        "operationId": "BrowserScreenClick",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Click by coordinates"
+      }
+    },
+    "/tools/browser_screen_drag": {
+      "post": {
+        "summary": "Drag by coordinates",
+        "description": "Execute the browser_screen_drag Darbot Browser MCP tool.",
+        "operationId": "BrowserScreenDrag",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Drag by coordinates"
+      }
+    },
+    "/tools/browser_screen_type": {
+      "post": {
+        "summary": "Type at current focus",
+        "description": "Execute the browser_screen_type Darbot Browser MCP tool.",
+        "operationId": "BrowserScreenType",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/GenericToolRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool execution response",
+            "schema": {
+              "$ref": "#/definitions/ToolResponse"
+            }
+          },
+          "502": {
+            "description": "Upstream gateway or development tunnel is unavailable.",
+            "schema": {
+              "$ref": "#/definitions/GatewayErrorResponse"
+            }
+          }
+        },
+        "x-ms-summary": "Type at current focus"
       }
     }
   },

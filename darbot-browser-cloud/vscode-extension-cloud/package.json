@@ -1,7 +1,7 @@
 {
   "name": "darbot-browser-mcp-cloud",
   "displayName": "Darbot Browser MCP Cloud",
-  "description": "Cloud-connected autonomous browser for VS Code. 68 AI-driven browser tools delivered from an Azure-hosted deployment with portable session-state support and Microsoft Entra ID integration.",
+  "description": "Cloud-connected autonomous browser for VS Code. 64 AI-driven browser tools delivered from an Azure-hosted deployment with portable session-state support and Microsoft Entra ID integration.",
   "version": "2.1.4",
   "publisher": "darbotlabs",
   "engines": {

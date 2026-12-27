@@ -15,7 +15,7 @@ Node.js install, no local Chromium, no port juggling.
 ## Features
 
 - **MCP server discovery** — registers the cloud endpoint as an MCP
-  Streamable HTTP server. VS Code's agent mode picks up the 68 Darbot
+  Streamable HTTP server. VS Code's agent mode picks up the 64 Darbot
   browser tools automatically.
 - **Microsoft sign-in** — uses VS Code's built-in `microsoft`
   authentication provider; no custom OAuth dance, no embedded webview.

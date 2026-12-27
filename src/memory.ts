@@ -30,6 +30,7 @@ export interface CrawlState {
   screenshot?: string;
   links: string[];
   visited: boolean;
+  depth?: number;
 }
 
 export interface MemoryConfig {
@@ -37,6 +38,7 @@ export interface MemoryConfig {
   connector?: 'darbot-memory-mcp' | 'local';
   storagePath?: string;
   maxStates?: number;
+  endpoint?: string;
 }
 
 export interface MemoryStorage {
@@ -189,8 +191,9 @@ export class LocalMemoryStorage implements MemoryStorage {
  */
 export class DarbotMemoryStorage implements MemoryStorage {
   constructor(config: { endpoint?: string } = {}) {
-    // TODO: Implement darbot-memory-mcp integration
-    log('Darbot Memory MCP connector not yet implemented, falling back to local storage');
+    throw new Error(
+        `Darbot Memory MCP connector is not implemented${config.endpoint ? ` (endpoint: ${config.endpoint})` : ''}`
+    );
   }
 
   async storeState(state: CrawlState): Promise<void> {
@@ -232,24 +235,18 @@ export class MemoryManager {
   private readonly config: MemoryConfig;
 
   constructor(config: MemoryConfig = { enabled: true }) {
-    this.config = config;
+    this.config = { ...config };
 
     if (!config.enabled) {
-      this.storage = new LocalMemoryStorage(); // Dummy storage that won't be used
+      this.storage = new DisabledMemoryStorage();
       return;
     }
 
     switch (config.connector) {
       case 'darbot-memory-mcp':
-        try {
-          this.storage = new DarbotMemoryStorage();
-        } catch (error) {
-          log('Failed to initialize darbot-memory-mcp connector, falling back to local storage:', error);
-          this.storage = new LocalMemoryStorage({
-            ...(config.storagePath !== undefined && { storagePath: config.storagePath }),
-            ...(config.maxStates !== undefined && { maxStates: config.maxStates })
-          });
-        }
+        this.storage = new DarbotMemoryStorage({
+          ...(config.endpoint !== undefined && { endpoint: config.endpoint }),
+        });
         break;
       case 'local':
       default:
@@ -293,6 +290,9 @@ export class MemoryManager {
 
       screenshotPath = path.join(screenshotDir, `${stateHash}.png`);
       await fs.promises.writeFile(screenshotPath, screenshot);
+    } else {
+      const previous = await this.storage.getState(stateHash);
+      screenshotPath = previous?.screenshot;
     }
 
     const state: CrawlState = {
@@ -371,4 +371,17 @@ export class MemoryManager {
   get enabled(): boolean {
     return this.config.enabled;
   }
+
+  getConfig(): MemoryConfig {
+    return { ...this.config };
+  }
+}
+
+class DisabledMemoryStorage implements MemoryStorage {
+  async storeState(): Promise<void> {}
+  async getState(): Promise<CrawlState | null> { return null; }
+  async hasState(): Promise<boolean> { return false; }
+  async getAllStates(): Promise<CrawlState[]> { return []; }
+  async getUnvisitedLinks(): Promise<string[]> { return []; }
+  async clear(): Promise<void> {}
 }

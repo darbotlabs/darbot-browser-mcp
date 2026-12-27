@@ -34,7 +34,7 @@ import snapshotTools from '../lib/tools/snapshot.js';
 import tabsTools from '../lib/tools/tabs.js';
 import screenshotTools from '../lib/tools/screenshot.js';
 import testTools from '../lib/tools/testing.js';
-import visionTools from '../lib/tools/vision.js';
+import visualTools from '../lib/tools/visual.js';
 import waitTools from '../lib/tools/wait.js';
 import { execSync } from 'node:child_process';
 
@@ -83,11 +83,7 @@ const categories = {
     ...testTools,
   ],
   'Coordinate-based screen tools': [
-    ...visionTools,
-    ...keyboardTools(),
-    ...waitTools(false),
-    ...filesTools(false),
-    ...dialogsTools(false),
+    ...visualTools,
   ],
 };
 

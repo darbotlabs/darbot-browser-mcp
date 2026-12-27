@@ -90,7 +90,7 @@ After a deployment or image swap:
 
 1. Confirm `/health` reports the intended package version.
 2. Perform an MCP `initialize` request and retain the returned session ID.
-3. Call `tools/list` and confirm the expected 68 tools.
+3. Call `tools/list` and confirm the expected 64 tools.
 4. Run `browser_navigate`, `browser_snapshot`, and
    `browser_take_screenshot`.
 5. When authentication is enforced, repeat the MCP handshake without a token,

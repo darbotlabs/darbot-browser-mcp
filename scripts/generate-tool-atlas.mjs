@@ -24,7 +24,7 @@ function csv(value) {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
-const { allTools, snapshotTools, visionOnlyTools } = await import('../lib/tools.js');
+const { allTools, accessibilityTools, visualTools } = await import('../lib/tools.js');
 const { packageJSON: builtPackage } = await import('../lib/package.js');
 const packageJson = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8'));
 if (builtPackage.version !== packageJson.version)
@@ -43,8 +43,8 @@ for (const sourceFile of sourceFiles) {
   }
 }
 
-const snapshotNames = new Set(snapshotTools.map(tool => tool.schema.name));
-const screenNames = new Set(visionOnlyTools.map(tool => tool.schema.name));
+const accessibilityNames = new Set(accessibilityTools.map(tool => tool.schema.name));
+const screenNames = new Set(visualTools.map(tool => tool.schema.name));
 const headers = [
   'package_version',
   'tool_name',
@@ -70,7 +70,7 @@ for (const tool of allTools) {
     tool.schema.description,
     tool.schema.type,
     tool.capability ?? 'core',
-    screenNames.has(tool.schema.name) ? 'coordinate-screen' : snapshotNames.has(tool.schema.name) ? 'accessibility-snapshot' : 'unclassified',
+    screenNames.has(tool.schema.name) ? 'coordinate-screen' : accessibilityNames.has(tool.schema.name) ? 'accessibility-reference' : 'unclassified',
     source.path,
     source.line,
     'implemented',

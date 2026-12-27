@@ -24,7 +24,7 @@ import mime from 'mime';
 import { ManualPromise } from './manualPromise.js';
 
 
-export type ServerRouteHandler = (request: http.IncomingMessage, response: http.ServerResponse) => void;
+export type ServerRouteHandler = (request: http.IncomingMessage, response: http.ServerResponse) => void | Promise<void>;
 
 export type Transport = {
   sendEvent?: (method: string, params: any) => void;
@@ -40,10 +40,14 @@ export class HttpServer {
   private _urlPrefixHumanReadable: string = '';
   private _port: number = 0;
   private _routes: { prefix?: string, exact?: string, handler: ServerRouteHandler }[] = [];
+  private _sockets = new Set<net.Socket>();
 
   constructor() {
     this._server = http.createServer(this._onRequest.bind(this));
-    decorateServer(this._server);
+    this._server.on('connection', socket => {
+      this._sockets.add(socket);
+      socket.once('close', () => this._sockets.delete(socket));
+    });
   }
 
   server() {
@@ -104,8 +108,24 @@ export class HttpServer {
     }
   }
 
-  async stop() {
-    await new Promise(cb => this._server!.close(cb));
+  async stop(gracePeriodMs = 10_000) {
+    if (!this._server.listening)
+      return;
+    await new Promise<void>((resolve, reject) => {
+      const forceClose = setTimeout(() => {
+        for (const socket of this._sockets)
+          socket.destroy();
+      }, gracePeriodMs);
+      forceClose.unref();
+      this._server.close(error => {
+        clearTimeout(forceClose);
+        if (error)
+          reject(error);
+        else
+          resolve();
+      });
+      this._server.closeIdleConnections?.();
+    });
   }
 
   urlPrefix(purpose: 'human-readable' | 'precise'): string {
@@ -185,13 +205,7 @@ export class HttpServer {
     readable.pipe(response);
   }
 
-  private _onRequest(request: http.IncomingMessage, response: http.ServerResponse) {
-    if (request.method === 'OPTIONS') {
-      response.writeHead(200);
-      response.end();
-      return;
-    }
-
+  private async _onRequest(request: http.IncomingMessage, response: http.ServerResponse) {
     request.on('error', () => response.end());
     try {
       if (!request.url) {
@@ -201,34 +215,24 @@ export class HttpServer {
       const url = new URL('http://localhost' + request.url);
       for (const route of this._routes) {
         if (route.exact && url.pathname === route.exact) {
-          route.handler(request, response);
+          await route.handler(request, response);
           return;
         }
         if (route.prefix && url.pathname.startsWith(route.prefix)) {
-          route.handler(request, response);
+          await route.handler(request, response);
           return;
         }
       }
       response.statusCode = 404;
       response.end();
     } catch (e) {
-      response.end();
+      if (!response.headersSent) {
+        response.statusCode = 500;
+        response.setHeader('Content-Type', 'application/json; charset=utf-8');
+        response.end(JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'Internal server error' } }));
+      } else if (!response.writableEnded) {
+        response.end();
+      }
     }
   }
-}
-
-function decorateServer(server: net.Server) {
-  const sockets = new Set<net.Socket>();
-  server.on('connection', socket => {
-    sockets.add(socket);
-    socket.once('close', () => sockets.delete(socket));
-  });
-
-  const close = server.close;
-  server.close = (callback?: (err?: Error) => void) => {
-    for (const socket of sockets)
-      socket.destroy();
-    sockets.clear();
-    return close.call(server, callback);
-  };
 }

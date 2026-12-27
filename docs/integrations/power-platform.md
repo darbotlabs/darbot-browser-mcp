@@ -16,7 +16,7 @@ Use the hosted OpenAPI document:
 https://<app>.azurewebsites.net/openapi.json
 ```
 
-Or import the checked-in custom connector definition at `power-platform/connector/apiDefinition.swagger.json` (**v2.1.4**, 75 paths covering the registration-truth **68**-tool registry plus list/execute helpers).
+Or import the checked-in custom connector definition at `power-platform/connector/apiDefinition.swagger.json` (**v2.1.4**, 75 paths covering the registration-truth **64**-tool registry plus list/execute helpers).
 
 The generated connector can expose a curated subset of browser actions, such as navigation, click, type, screenshot, snapshot, health, and session-state operations.
 

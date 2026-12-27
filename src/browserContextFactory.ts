@@ -287,18 +287,44 @@ export class BrowserServerContextFactory extends BaseContextFactory {
   }
 
   protected override async _doObtainBrowser(): Promise<playwright.Browser> {
+    const authToken = process.env.DARBOT_BROWSER_SERVER_TOKEN ?? process.env.BROWSER_AGENT_TOKEN;
+    const userDataDir = this.browserConfig.userDataDir ?? await this._createUserDataDir();
+    await fs.promises.mkdir(userDataDir, { recursive: true, mode: 0o700 });
     const response = await fetch(new URL(`/json/launch`, this.browserConfig.browserAgent), {
       method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(authToken !== undefined && { Authorization: ['Bearer', authToken].join(' ') }),
+      },
       body: JSON.stringify({
         browserType: this.browserConfig.browserName,
-        userDataDir: this.browserConfig.userDataDir ?? await this._createUserDataDir(),
+        userDataDir,
         launchOptions: this.browserConfig.launchOptions,
         contextOptions: this.browserConfig.contextOptions,
       } as LaunchBrowserRequest),
     });
-    const info = await response.json() as BrowserInfo;
-    if (info.error)
-      throw new Error(info.error);
+    type BrowserLaunchResponse = {
+      browserType: string;
+      userDataDir: string;
+      cdpPort: number;
+      launchOptions: playwright.LaunchOptions;
+      contextOptions: playwright.BrowserContextOptions;
+      error?: string | { code: string, message: string };
+    };
+    const payload = await response.json() as BrowserLaunchResponse;
+    if (!response.ok) {
+      const error = payload.error;
+      throw new Error(typeof error === 'object' && error ? error.message : `Browser server returned HTTP ${response.status}`);
+    }
+    if (payload.error)
+      throw new Error(typeof payload.error === 'string' ? payload.error : payload.error.message);
+    const info: BrowserInfo = {
+      browserType: payload.browserType,
+      userDataDir: payload.userDataDir,
+      cdpPort: payload.cdpPort,
+      launchOptions: payload.launchOptions,
+      contextOptions: payload.contextOptions,
+    };
     // Prefer IPv4 loopback: on Windows `localhost` often resolves to ::1 first while
     // Chromium's CDP endpoint is bound to 127.0.0.1, causing ECONNREFUSED.
     return await playwright.chromium.connectOverCDP(`http://127.0.0.1:${info.cdpPort}/`);

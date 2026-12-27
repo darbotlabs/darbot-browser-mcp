@@ -90,7 +90,7 @@ RBAC assignments remain unused unless separate integration code is added.
 
 - `/health` reports the intended version.
 - MCP `initialize` succeeds and returns a session ID.
-- `tools/list` returns 68 tools.
+- `tools/list` returns 64 tools.
 - Navigation, snapshot, and screenshot calls succeed.
 - When auth is enforced, missing and invalid tokens return `401`.
 - A valid token for the Darbot API audience completes the MCP handshake.

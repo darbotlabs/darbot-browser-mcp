@@ -162,7 +162,8 @@ export class GuardrailSystem {
       return urlCheck;
 
 
-    // Domain count check
+    // Domain count is based on successfully completed actions recorded by the
+    // orchestrator, not on validation attempts.
     const domain = this.extractDomain(action.url);
     const domainCount = this.domainCounts.get(domain) || 0;
 
@@ -180,9 +181,6 @@ export class GuardrailSystem {
         return loopCheck;
 
     }
-
-    // Update domain count
-    this.domainCounts.set(domain, domainCount + 1);
 
     return { allowed: true };
   }
@@ -396,6 +394,11 @@ export class GuardrailSystem {
       timestamp: Date.now(),
       url
     });
+
+    if (action.type === 'navigate' && action.url) {
+      const domain = this.extractDomain(action.url);
+      this.domainCounts.set(domain, (this.domainCounts.get(domain) || 0) + 1);
+    }
 
     // Keep only recent history
     const cutoff = Date.now() - 3600000; // 1 hour

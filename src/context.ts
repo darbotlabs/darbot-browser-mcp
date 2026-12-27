@@ -132,8 +132,9 @@ export class Context {
   async newTab(): Promise<Tab> {
     const { browserContext } = await this._ensureBrowserContext();
     const page = await browserContext.newPage();
-    this._currentTab = this._tabs.find(t => t.page === page)!;
-    return this._currentTab;
+    const tab = this._tabs.find(tab => tab.page === page) ?? this._onPageCreated(page);
+    this._currentTab = tab;
+    return tab;
   }
 
   async selectTab(index: number) {
@@ -146,8 +147,10 @@ export class Context {
 
   async ensureTab(): Promise<Tab> {
     const { browserContext } = await this._ensureBrowserContext();
-    if (!this._currentTab)
-      await browserContext.newPage();
+    if (!this._currentTab) {
+      const page = await browserContext.newPage();
+      this._currentTab = this._tabs.find(tab => tab.page === page) ?? this._onPageCreated(page);
+    }
     return this._currentTab!;
   }
 
@@ -309,11 +312,15 @@ ${code.join('\n')}
     entry.finished = true;
   }
 
-  private _onPageCreated(page: playwright.Page) {
+  private _onPageCreated(page: playwright.Page): Tab {
+    const existing = this._tabs.find(tab => tab.page === page);
+    if (existing)
+      return existing;
     const tab = new Tab(this, page, tab => this._onPageClosed(tab));
     this._tabs.push(tab);
     if (!this._currentTab)
       this._currentTab = tab;
+    return tab;
   }
 
   private _onPageClosed(tab: Tab) {
@@ -325,8 +332,6 @@ ${code.join('\n')}
 
     if (this._currentTab === tab)
       this._currentTab = this._tabs[Math.min(index, this._tabs.length - 1)];
-    if (!this._tabs.length)
-      void this.close();
   }
 
   async close() {

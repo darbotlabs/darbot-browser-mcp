@@ -63,9 +63,9 @@ REST sessions expire after `SESSION_TIMEOUT_MS` and count toward
 
 ## OpenAPI
 
-`/openapi.json` is generated from the 68 registered tool schemas and includes
+`/openapi.json` is generated from the 64 registered tool schemas and includes
 security schemes for Entra ID bearer tokens and `X-API-Key`. The runtime
-document has 74 paths, including 68 `/api/v1/tools/browser_*` operations. The
+document has 74 paths, including 64 `/api/v1/tools/browser_*` operations. The
 checked-in Power Platform v2.1.4 Swagger has 75 paths because it also exposes a
 generic execute-by-name operation. `/api/v1/health`, `/api/v1/ready`,
 `/api/v1/live`, `/api/v1/openapi.json`, and `/api/v1/openapi.yaml` are aliases

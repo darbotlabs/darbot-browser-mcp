@@ -1,7 +1,7 @@
 {
   "name": "darbot-browser-mcp",
   "displayName": "Darbot Browser MCP",
-  "description": "Your autonomous browser companion for VS Code. 68 AI-driven browser tools exposed to GitHub Copilot agent mode via the Model Context Protocol, with portable session-state support.",
+  "description": "Your autonomous browser companion for VS Code. 64 AI-driven browser tools exposed to GitHub Copilot agent mode via the Model Context Protocol, with portable session-state support.",
   "version": "2.1.4",
   "publisher": "darbotlabs",
   "engines": {

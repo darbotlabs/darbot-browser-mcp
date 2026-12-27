@@ -34,12 +34,12 @@ flowchart TB
 5. The browser context executes the action in a launched browser or through the bridge CDP endpoint.
 6. The server returns text, image, file, or structured MCP content.
 
-## Tool modes
+## Native interaction families
 
-Default mode uses accessibility snapshots and deterministic selectors. The five
-`browser_screen_*` coordinate-based tools are core tools and are always
-registered alongside the 63 accessibility-first and management tools, for 68
-registered tools total.
+Accessibility-reference tools use deterministic accessibility refs and
+coordinate-based `browser_screen_*` tools use viewport coordinates. Both are
+first-party core capabilities in the same 64-tool registry; there is no mode
+switch.
 
 ## Cloud services
 

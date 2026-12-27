@@ -73,7 +73,7 @@ test.describe('Autonomous Tools', () => {
     const { default: autonomousTools } = await import('../src/tools/autonomous.js');
 
     expect(autonomousTools).toBeDefined();
-    expect(autonomousTools).toHaveLength(2); // browserStartAutonomousCrawl, browserConfigureMemory
+    expect(autonomousTools).toHaveLength(2);
 
     const toolNames = autonomousTools.map(tool => tool.schema.name);
     expect(toolNames).toContain('browser_start_autonomous_crawl');
@@ -121,11 +121,60 @@ test.describe('Autonomous Tools', () => {
         generateReport: false,
         takeScreenshots: false,
         memoryEnabled: false,
+        waitForCompletion: true,
       },
     });
 
     expect(result).toContainTextContent('Autonomous crawling completed');
     expect(result).toContainTextContent('- Pages visited: 2');
     expect(result).toContainTextContent('- Strategy: bfs');
+  });
+
+  test('should expose terminal status through the start tool lifecycle', async ({ client, server }) => {
+    server.setContent('/', '<h1>Done</h1>', 'text/html');
+
+    const start = await client.callTool({
+      name: 'browser_start_autonomous_crawl',
+      arguments: {
+        startUrl: server.PREFIX,
+        maxPages: 1,
+        generateReport: false,
+        takeScreenshots: false,
+        memoryEnabled: false,
+        waitForCompletion: false,
+      },
+    });
+    expect(start).toContainTextContent('Autonomous crawl started:');
+    const text = start.content.find(item => item.type === 'text');
+    const sessionId = text?.type === 'text' ? /started: (crawl_[^\s]+)/.exec(text.text)?.[1] : undefined;
+    expect(sessionId).toBeTruthy();
+
+    const status = await client.callTool({
+      name: 'browser_start_autonomous_crawl',
+      arguments: { operation: 'finalize', sessionId },
+    });
+    expect(status).toContainTextContent(`Autonomous crawl finalize: ${sessionId}`);
+    expect(status).toContainTextContent('- Status: completed');
+    expect(status).toContainTextContent('- Pages visited: 1');
+  });
+
+  test('should fail explicitly when remote memory is selected', async ({ client }) => {
+    await client.callTool({
+      name: 'browser_configure_memory',
+      arguments: {
+        enabled: true,
+        connector: 'darbot-memory-mcp',
+        endpoint: 'https://memory.example.test/mcp',
+      },
+    });
+
+    const result = await client.callTool({
+      name: 'browser_start_autonomous_crawl',
+      arguments: {
+        startUrl: 'https://example.test',
+        memoryEnabled: true,
+      },
+    });
+    expect(result).toContainTextContent('Darbot Memory MCP connector is not implemented');
   });
 });
